@@ -1,0 +1,36 @@
+extends Node2D
+## Floating damage number popup with bouncy arc and fade.
+
+@onready var label: Label = $Label
+
+var _velocity: Vector2 = Vector2.ZERO
+var _lifetime: float = 0.7
+var _elapsed: float = 0.0
+
+
+func setup(amount: int, is_crit: bool = false) -> void:
+	if label == null:
+		return
+	label.text = "%d!" % amount if is_crit else str(amount)
+	if is_crit:
+		label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+		label.add_theme_font_size_override("font_size", 28)
+		scale = Vector2(1.25, 1.25)
+	else:
+		label.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0))
+		label.add_theme_font_size_override("font_size", 20)
+	_velocity = Vector2(randf_range(-55.0, 55.0), randf_range(-210.0, -150.0))
+
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	_velocity.y += 460.0 * delta
+	position += _velocity * delta
+	scale = scale.lerp(Vector2.ONE, clampf(delta * 10.0, 0.0, 1.0))
+
+	if _elapsed >= _lifetime * 0.5:
+		var fade_t := (_elapsed - _lifetime * 0.5) / (_lifetime * 0.5)
+		modulate.a = clampf(1.0 - fade_t, 0.0, 1.0)
+
+	if _elapsed >= _lifetime:
+		queue_free()

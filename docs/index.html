@@ -4,10 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Reinhard Simulator — Sword Saint Anti-Stress Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
 
   <header class="site-header">
     <div class="container nav-inner">
@@ -16,10 +20,11 @@
         <span>REINHARD SIMULATOR</span>
       </a>
       <nav class="nav-links">
-        <a href="#enemies">Enemies</a>
-        <a href="#controls">Moves &amp; Controls</a>
-        <a href="#tech">Architecture</a>
-        <a class="btn btn-sm" href="https://github.com/biagio-scaglia/reinhard-simulator" target="_blank" rel="noopener">GitHub</a>
+        <a href="#enemies">Bestiary</a>
+        <a href="#controls">Moves</a>
+        <a href="#tech">Tech</a>
+        <button id="ostBtn" class="btn btn-sm btn-ost" type="button" aria-pressed="false">♪ Play OST</button>
+        <a class="btn btn-sm btn-primary" href="https://github.com/biagio-scaglia/reinhard-simulator" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
@@ -27,19 +32,24 @@
   <main id="top">
     <section class="hero container">
       <div class="hero-card panel">
-        <span class="badge">NON-COMMERCIAL FAN PROJECT • GODOT 4 &amp; SPINE 3.6</span>
+        <div class="badge-row">
+          <span class="badge">GODOT 4 + SPINE 3.6.53</span>
+          <span class="badge badge-gold">PC &amp; ANDROID</span>
+        </div>
         <h1>REINHARD SIMULATOR</h1>
         <p class="subtitle">
-          An anti-stress 2D action sandbox set in the Lugunica Royal Courtyard.
+          An anti-stress 2D action sandbox set in the <strong>Lugunica Royal Courtyard</strong>.
           Chain flashy Spine skills, launch slimes &amp; cultists across the hall, and enjoy
-          procedural SFX &amp; heroic OST on both <strong>PC</strong> and <strong>Android</strong>.
+          synthesized SFX &amp; a heroic looping OST.
         </p>
+
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://github.com/biagio-scaglia/reinhard-simulator" target="_blank" rel="noopener">
-            View Repository
+            View on GitHub
           </a>
-          <a class="btn btn-secondary" href="#enemies">Explore Bestiary</a>
+          <a class="btn" href="#enemies">Try Interactive Bestiary</a>
         </div>
+
         <div class="hero-stats">
           <div class="stat">
             <span class="stat-val">12</span>
@@ -47,59 +57,83 @@
           </div>
           <div class="stat">
             <span class="stat-val">4</span>
-            <span class="stat-lbl">Animated Enemies</span>
+            <span class="stat-lbl">4×4 Enemy Sheets</span>
           </div>
           <div class="stat">
-            <span class="stat-val">17+1</span>
+            <span class="stat-val">17 + 1</span>
             <span class="stat-lbl">SFX &amp; Looping OST</span>
           </div>
         </div>
       </div>
 
       <div class="hero-stage panel">
-        <div class="stage-floor"></div>
-        <div class="sprite sprite-reinhard" role="img" aria-label="Reinhard van Astrea idle animation"></div>
-        <p class="stage-caption">Sword Saint — Live 2× Pixel Art</p>
+        <div class="courtyard-bg" aria-hidden="true">
+          <div class="torch-halo"></div>
+          <div class="courtyard-floor"></div>
+        </div>
+        <div class="stage-shadow" aria-hidden="true"></div>
+        <div id="reinhardSprite" class="sprite sprite-reinhard" role="img" aria-label="Reinhard van Astrea"></div>
+        <div id="slashArc" class="slash-arc" aria-hidden="true"></div>
+
+        <div class="stage-controls">
+          <button id="slashBtn" class="btn btn-sm btn-primary" type="button">⚔ Slash!</button>
+          <button id="flipBtn" class="btn btn-sm" type="button">⇄ Flip</button>
+        </div>
       </div>
     </section>
 
     <section id="enemies" class="section container">
       <div class="section-head">
-        <h2>Anti-Stress Bestiary</h2>
-        <p>Four custom 4×4 pixel-art spritesheets (Idle, Move, Hit, Death) that never fight back.</p>
+        <div>
+          <h2>Interactive Anti-Stress Bestiary</h2>
+          <p>Click any enemy card to hit them, trigger their Row-2 hit animation, and see damage popups!</p>
+        </div>
+        <div class="state-switcher" role="group" aria-label="Preview enemy animation row">
+          <button class="btn btn-sm active" data-row="0" type="button">Idle</button>
+          <button class="btn btn-sm" data-row="1" type="button">Move</button>
+          <button class="btn btn-sm" data-row="2" type="button">Hit</button>
+        </div>
       </div>
 
       <div class="enemy-grid">
-        <article class="panel enemy-card">
+        <article class="panel enemy-card" data-dmg="65" data-hp="600">
           <div class="enemy-preview">
+            <div class="hp-bar"><div class="hp-fill" style="width: 100%"></div></div>
             <div class="sprite sprite-dummy" aria-label="Training Dummy"></div>
+            <span class="dmg-popup" aria-hidden="true"></span>
           </div>
           <h3>Training Dummy</h3>
           <span class="tag">600 HP • Stationary</span>
           <p>Reinforced oak &amp; straw target with Lugunica crest. Built for endless combo practice.</p>
         </article>
 
-        <article class="panel enemy-card">
+        <article class="panel enemy-card" data-dmg="95" data-hp="140">
           <div class="enemy-preview">
+            <div class="hp-bar"><div class="hp-fill" style="width: 100%"></div></div>
             <div class="sprite sprite-slime" aria-label="Mana Slime"></div>
+            <span class="dmg-popup" aria-hidden="true"></span>
           </div>
           <h3>Mana Slime</h3>
           <span class="tag">140 HP • Bouncy</span>
           <p>Translucent cobalt slime with a floating mana core. Flies across the room on heavy hits.</p>
         </article>
 
-        <article class="panel enemy-card">
+        <article class="panel enemy-card" data-dmg="110" data-hp="220">
           <div class="enemy-preview">
+            <div class="hp-bar"><div class="hp-fill" style="width: 100%"></div></div>
             <div class="sprite sprite-cultist" aria-label="Witch Cultist"></div>
+            <span class="dmg-popup" aria-hidden="true"></span>
           </div>
           <h3>Witch Cultist</h3>
           <span class="tag">220 HP • Stalker</span>
           <p>Cloaked cultist with glowing magenta eyes. Approaches slowly so you can cleave waves.</p>
         </article>
 
-        <article class="panel enemy-card">
+        <article class="panel enemy-card" data-dmg="140" data-hp="320">
           <div class="enemy-preview">
+            <div class="hp-bar"><div class="hp-fill" style="width: 100%"></div></div>
             <div class="sprite sprite-knight" aria-label="Royal Knight"></div>
+            <span class="dmg-popup" aria-hidden="true"></span>
           </div>
           <h3>Royal Knight</h3>
           <span class="tag">320 HP • Sparring</span>
@@ -110,15 +144,17 @@
 
     <section id="controls" class="section container">
       <div class="section-head">
-        <h2>Moves &amp; Controls</h2>
-        <p>Playable with Keyboard on PC or full on-screen D-Pad &amp; Action Pad on Android.</p>
+        <div>
+          <h2>Moves &amp; Controls</h2>
+          <p>Play with Keyboard on PC or the built-in Touch D-Pad &amp; Action Pad on Android.</p>
+        </div>
       </div>
 
       <div class="controls-grid">
         <div class="panel move-item"><kbd>A / D</kbd><span>Walk Left / Right</span></div>
         <div class="panel move-item"><kbd>W / ↑</kbd><span>Jump with Ground Shadow</span></div>
         <div class="panel move-item"><kbd>S</kbd><span>Teleport Backstep</span></div>
-        <div class="panel move-item"><kbd>Space / J</kbd><span>Attack1 (Quick Slash)</span></div>
+        <div class="panel move-item"><kbd>Space</kbd><span>Attack 1 (Quick Slash)</span></div>
         <div class="panel move-item"><kbd>1</kbd><span>Skill 1 (Blade Flurry)</span></div>
         <div class="panel move-item"><kbd>2</kbd><span>Skill 2 (Heavy Leap)</span></div>
         <div class="panel move-item"><kbd>3</kbd><span>Skill 3 (Ground Slam)</span></div>
@@ -130,14 +166,16 @@
 
     <section id="tech" class="section container">
       <div class="section-head">
-        <h2>Under the Hood</h2>
-        <p>Built cleanly in Godot 4 with zero external C++ engine builds.</p>
+        <div>
+          <h2>Under the Hood</h2>
+          <p>Engineered cleanly in Godot 4 with zero external C++ builds.</p>
+        </div>
       </div>
 
       <div class="tech-grid">
         <div class="panel tech-card">
           <h3>Pure GDScript Spine 3.6</h3>
-          <p><code>Spine36Player.gd</code> parses Spine JSON &amp; Atlas files directly in Godot 4, including bone timelines, additive VFX slots, Bézier curves, and Android APK <code>_atlas.json</code> fallback.</p>
+          <p><code>Spine36Player.gd</code> parses Spine JSON &amp; Atlas files directly in Godot 4, supporting bone timelines, additive VFX slots, Bézier curves, and Android APK <code>_atlas.json</code> fallback.</p>
         </div>
         <div class="panel tech-card">
           <h3>Procedural Audio &amp; OST</h3>
@@ -157,5 +195,96 @@
       <a href="https://github.com/biagio-scaglia/reinhard-simulator" target="_blank" rel="noopener">github.com/biagio-scaglia/reinhard-simulator</a>
     </div>
   </footer>
+
+  <audio id="ostAudio" src="assets/ost_lugunica.wav" loop preload="none"></audio>
+  <audio id="swishAudio" src="assets/sword_swish.wav" preload="none"></audio>
+  <audio id="hitAudio" src="assets/hit_hard.wav" preload="none"></audio>
+
+  <script>
+    const ostBtn = document.getElementById("ostBtn");
+    const ostAudio = document.getElementById("ostAudio");
+    const swishAudio = document.getElementById("swishAudio");
+    const hitAudio = document.getElementById("hitAudio");
+    ostAudio.volume = 0.45;
+    swishAudio.volume = 0.55;
+    hitAudio.volume = 0.55;
+
+    ostBtn.addEventListener("click", () => {
+      if (ostAudio.paused) {
+        ostAudio.play().catch(() => {});
+        ostBtn.textContent = "❚❚ Pause OST";
+        ostBtn.setAttribute("aria-pressed", "true");
+      } else {
+        ostAudio.pause();
+        ostBtn.textContent = "♪ Play OST";
+        ostBtn.setAttribute("aria-pressed", "false");
+      }
+    });
+
+    const reinhard = document.getElementById("reinhardSprite");
+    const slashArc = document.getElementById("slashArc");
+    let flipped = false;
+
+    document.getElementById("flipBtn").addEventListener("click", () => {
+      flipped = !flipped;
+      reinhard.classList.toggle("flipped", flipped);
+    });
+
+    document.getElementById("slashBtn").addEventListener("click", () => {
+      swishAudio.currentTime = 0;
+      swishAudio.play().catch(() => {});
+      reinhard.classList.remove("lunge");
+      slashArc.classList.remove("active");
+      void reinhard.offsetWidth;
+      reinhard.classList.add("lunge");
+      slashArc.classList.add("active");
+    });
+
+    const stateButtons = document.querySelectorAll(".state-switcher button");
+    const enemySprites = document.querySelectorAll(".enemy-card .sprite");
+    stateButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stateButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const row = Number(btn.dataset.row);
+        enemySprites.forEach((sp) => {
+          const isSlime = sp.classList.contains("sprite-slime");
+          const cellH = isSlime ? 96 : 144;
+          sp.style.setProperty("--row-y", `-${row * cellH}px`);
+        });
+      });
+    });
+
+    document.querySelectorAll(".enemy-card").forEach((card) => {
+      const maxHp = Number(card.dataset.hp);
+      let hp = maxHp;
+      const fill = card.querySelector(".hp-fill");
+      const sp = card.querySelector(".sprite");
+      const popup = card.querySelector(".dmg-popup");
+
+      card.addEventListener("click", () => {
+        const dmg = Number(card.dataset.dmg) + Math.floor(Math.random() * 20);
+        hp = hp - dmg <= 0 ? maxHp : hp - dmg;
+        fill.style.width = `${Math.max(6, (hp / maxHp) * 100)}%`;
+
+        hitAudio.currentTime = 0;
+        hitAudio.play().catch(() => {});
+
+        card.classList.remove("hit-shake");
+        popup.classList.remove("pop");
+        void card.offsetWidth;
+        card.classList.add("hit-shake");
+        popup.textContent = `-${dmg}!`;
+        popup.classList.add("pop");
+
+        const isSlime = sp.classList.contains("sprite-slime");
+        sp.style.setProperty("--row-y", `-${2 * (isSlime ? 96 : 144)}px`);
+        setTimeout(() => {
+          const activeRow = Number(document.querySelector(".state-switcher .active").dataset.row);
+          sp.style.setProperty("--row-y", `-${activeRow * (isSlime ? 96 : 144)}px`);
+        }, 320);
+      });
+    });
+  </script>
 </body>
 </html>

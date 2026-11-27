@@ -13,13 +13,14 @@ func setup(amount: int, is_crit: bool = false) -> void:
 		return
 	label.text = "%d!" % amount if is_crit else str(amount)
 	if is_crit:
-		label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
-		label.add_theme_font_size_override("font_size", 28)
-		scale = Vector2(1.25, 1.25)
+		label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.32))
+		label.add_theme_font_size_override("font_size", 30)
+		scale = Vector2(1.45, 1.45)
 	else:
-		label.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0))
-		label.add_theme_font_size_override("font_size", 20)
-	_velocity = Vector2(randf_range(-55.0, 55.0), randf_range(-210.0, -150.0))
+		label.add_theme_color_override("font_color", Color(0.96, 0.97, 1.0))
+		label.add_theme_font_size_override("font_size", 21)
+		scale = Vector2(1.18, 1.18)
+	_velocity = Vector2(randf_range(-55.0, 55.0), randf_range(-225.0, -160.0))
 
 
 func _process(delta: float) -> void:

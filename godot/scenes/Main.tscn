@@ -55,16 +55,19 @@ mouse_filter = 2
 layout_mode = 1
 offset_left = 16.0
 offset_top = 16.0
-offset_right = 200.0
-offset_bottom = 110.0
+offset_right = 216.0
+offset_bottom = 118.0
 
 [node name="VBox" type="VBoxContainer" parent="HUD/Root/TopLeft"]
 layout_mode = 2
+theme_override_constants/separation = 3
 
 [node name="ComboLabel" type="Label" parent="HUD/Root/TopLeft/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.86, 0.45, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.1, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 20
 text = "Combo: 0"
 
 [node name="TotalHitsLabel" type="Label" parent="HUD/Root/TopLeft/VBox"]
@@ -302,9 +305,15 @@ theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="HUD/Root/PauseOverlay/Center/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.98, 0.86, 0.48, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.1, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 26
 text = "PAUSED"
 horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="HUD/Root/PauseOverlay/Center/Panel/Margin/VBox"]
+layout_mode = 2
 
 [node name="ResumeBtn" type="Button" parent="HUD/Root/PauseOverlay/Center/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 48)

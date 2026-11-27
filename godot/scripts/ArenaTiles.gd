@@ -32,20 +32,25 @@ func _spawn_torch_glows() -> void:
 	var add_mat := CanvasItemMaterial.new()
 	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	for tx in [9, 14, 19]:
-		var glow := Polygon2D.new()
-		glow.material = add_mat
-		glow.color = Color(1.0, 0.62, 0.22, 0.14)
-		var pts := PackedVector2Array()
-		for i in range(16):
-			var ang := float(i) * TAU / 16.0
-			pts.append(Vector2(cos(ang) * 90.0, sin(ang) * 90.0))
-		glow.polygon = pts
-		glow.position = Vector2(tx * TILE_SIZE + 32, 4 * TILE_SIZE + 24)
-		add_child(glow)
+		var holder := Node2D.new()
+		holder.position = Vector2(tx * TILE_SIZE + 32, 4 * TILE_SIZE + 24)
+		add_child(holder)
+
+		for ring in [[95.0, 0.035], [60.0, 0.055], [32.0, 0.08]]:
+			var glow := Polygon2D.new()
+			glow.material = add_mat
+			glow.color = Color(1.0, 0.62, 0.22, float(ring[1]))
+			var r := float(ring[0])
+			var pts := PackedVector2Array()
+			for i in range(20):
+				var ang := float(i) * TAU / 20.0
+				pts.append(Vector2(cos(ang) * r, sin(ang) * r))
+			glow.polygon = pts
+			holder.add_child(glow)
 
 		var tween := create_tween().set_loops()
-		tween.tween_property(glow, "scale", Vector2(1.12, 1.12), randf_range(0.45, 0.7))
-		tween.tween_property(glow, "scale", Vector2(0.94, 0.94), randf_range(0.45, 0.7))
+		tween.tween_property(holder, "scale", Vector2(1.1, 1.1), randf_range(0.45, 0.7))
+		tween.tween_property(holder, "scale", Vector2(0.94, 0.94), randf_range(0.45, 0.7))
 
 
 func _setup_tileset() -> void:

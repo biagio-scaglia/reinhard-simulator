@@ -1,0 +1,251 @@
+extends Node2D
+## Main anti-stress arena for Reinhard Simulator (Mobile Touch + Desktop).
+
+const MAIN_MENU_SCENE := "res://scenes/ui/MainMenu.tscn"
+const ENEMY_SCENE := preload("res://scenes/enemies/EnemyBase.tscn")
+
+@onready var reinhard: ReinhardController = $Arena/Reinhard
+@onready var enemies_root: Node2D = $Arena/Enemies
+@onready var camera: Camera2D = $Camera2D
+@onready var hud: Control = $HUD/Root
+@onready var combo_label: Label = $HUD/Root/TopLeft/VBox/ComboLabel
+@onready var total_hits_label: Label = $HUD/Root/TopLeft/VBox/TotalHitsLabel
+@onready var defeated_label: Label = $HUD/Root/TopLeft/VBox/DefeatedLabel
+@onready var touch_controls: Control = $HUD/Root/TouchControls
+@onready var desktop_hint: Label = $HUD/Root/DesktopHint
+@onready var pause_overlay: Control = $HUD/Root/PauseOverlay
+@onready var options_menu: Control = $HUD/Root/OptionsMenu
+
+var _shake_strength: float = 0.0
+var _camera_base_pos: Vector2 = Vector2.ZERO
+var _combo: int = 0
+var _combo_timer: float = 0.0
+var _total_hits: int = 0
+var _defeated_count: int = 0
+var _hitstop_timer: float = 0.0
+var _skill_badges: Dictionary = {}
+
+
+func _ready() -> void:
+	hud.theme = LugunicaTheme.get_theme()
+	MusicManager.ensure_playing(get_tree())
+	_camera_base_pos = camera.position
+	pause_overlay.visible = false
+	options_menu.visible = false
+	_apply_touch_visibility()
+
+	reinhard.camera_shake_requested.connect(_on_camera_shake_requested)
+	reinhard.hit_triggered.connect(_on_hit_triggered)
+	reinhard.action_changed.connect(_on_action_changed)
+	options_menu.closed.connect(_on_options_closed)
+
+	$HUD/Root/TopRight/SpawnDummyBtn.pressed.connect(func(): _spawn_enemy(EnemyBase.EnemyType.DUMMY, randf_range(220.0, 1060.0)))
+	$HUD/Root/TopRight/SpawnSlimeBtn.pressed.connect(func(): _spawn_enemy(EnemyBase.EnemyType.SLIME, randf_range(160.0, 1120.0)))
+	$HUD/Root/TopRight/SpawnCultistBtn.pressed.connect(func(): _spawn_enemy(EnemyBase.EnemyType.CULTIST, randf_range(160.0, 1120.0)))
+	$HUD/Root/TopRight/SpawnKnightBtn.pressed.connect(func(): _spawn_enemy(EnemyBase.EnemyType.KNIGHT, randf_range(160.0, 1120.0)))
+	$HUD/Root/TopRight/ClearBtn.pressed.connect(_clear_enemies)
+	$HUD/Root/TopRight/PauseBtn.pressed.connect(_toggle_pause)
+
+	$HUD/Root/PauseOverlay/Center/Panel/Margin/VBox/ResumeBtn.pressed.connect(_toggle_pause)
+	$HUD/Root/PauseOverlay/Center/Panel/Margin/VBox/OptionsBtn.pressed.connect(_open_options)
+	$HUD/Root/PauseOverlay/Center/Panel/Margin/VBox/MainMenuBtn.pressed.connect(_return_to_menu)
+
+	# Virtual Mobile D-Pad
+	var btn_left: Button = $HUD/Root/TouchControls/DPad/BtnLeft
+	var btn_right: Button = $HUD/Root/TouchControls/DPad/BtnRight
+	var btn_jump: Button = $HUD/Root/TouchControls/DPad/BtnJump
+	var btn_dodge: Button = $HUD/Root/TouchControls/DPad/BtnDodge
+
+	btn_left.button_down.connect(func(): reinhard.touch_move_dir = -1.0)
+	btn_left.button_up.connect(func():
+		if reinhard.touch_move_dir < 0.0:
+			reinhard.touch_move_dir = 0.0
+	)
+	btn_right.button_down.connect(func(): reinhard.touch_move_dir = 1.0)
+	btn_right.button_up.connect(func():
+		if reinhard.touch_move_dir > 0.0:
+			reinhard.touch_move_dir = 0.0
+	)
+	btn_jump.pressed.connect(func(): reinhard.jump())
+	btn_dodge.pressed.connect(func(): reinhard.play_action("back"))
+
+	# Virtual Action Pad (also works as clickable skill bar)
+	_skill_badges = {
+		"attack1": $HUD/Root/TouchControls/ActionPad/BtnAtk,
+		"skill1": $HUD/Root/TouchControls/ActionPad/BtnS1,
+		"skill2": $HUD/Root/TouchControls/ActionPad/BtnS2,
+		"skill3": $HUD/Root/TouchControls/ActionPad/BtnS3,
+		"skill5": $HUD/Root/TouchControls/ActionPad/BtnUlt,
+		"cast": $HUD/Root/TouchControls/ActionPad/BtnCast,
+	}
+	for anim_key in _skill_badges.keys():
+		var btn: Button = _skill_badges[anim_key]
+		btn.pressed.connect(func(): reinhard.play_action(anim_key))
+
+	# Initial anti-stress lineup
+	_spawn_enemy(EnemyBase.EnemyType.DUMMY, 280.0)
+	_spawn_enemy(EnemyBase.EnemyType.SLIME, 860.0)
+	_spawn_enemy(EnemyBase.EnemyType.CULTIST, 1000.0)
+	_spawn_enemy(EnemyBase.EnemyType.KNIGHT, 1130.0)
+	_update_stats_ui()
+
+
+func _process(delta: float) -> void:
+	if _hitstop_timer > 0.0:
+		_hitstop_timer -= delta / maxf(Engine.time_scale, 0.01)
+		if _hitstop_timer <= 0.0:
+			Engine.time_scale = 1.0
+
+	if _combo > 0:
+		_combo_timer -= delta
+		if _combo_timer <= 0.0:
+			_combo = 0
+			_update_stats_ui()
+
+	combo_label.scale = combo_label.scale.lerp(Vector2.ONE, clampf(delta * 12.0, 0.0, 1.0))
+
+	if _shake_strength > 0.01 and SimSettings.screen_shake:
+		_shake_strength = lerpf(_shake_strength, 0.0, clampf(delta * 10.0, 0.0, 1.0))
+		camera.position = _camera_base_pos + Vector2(
+			randf_range(-_shake_strength, _shake_strength),
+			randf_range(-_shake_strength, _shake_strength)
+		)
+	else:
+		_shake_strength = 0.0
+		camera.position = _camera_base_pos
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if options_menu.visible:
+			options_menu.visible = false
+			pause_overlay.visible = true
+			_apply_touch_visibility()
+		else:
+			_toggle_pause()
+		return
+
+	if get_tree().paused:
+		return
+
+	if event.is_action_pressed("attack"):
+		reinhard.play_action("attack1")
+	elif event.is_action_pressed("skill_1"):
+		reinhard.play_action("skill1")
+	elif event.is_action_pressed("skill_2"):
+		reinhard.play_action("skill2")
+	elif event.is_action_pressed("skill_3"):
+		reinhard.play_action("skill3")
+	elif event.is_action_pressed("skill_5"):
+		reinhard.play_action("skill5")
+	elif event.is_action_pressed("cast_action"):
+		reinhard.play_action("cast")
+	elif event.is_action_pressed("jump"):
+		reinhard.jump()
+	elif event.is_action_pressed("backstep"):
+		reinhard.play_action("back")
+
+
+func _apply_touch_visibility() -> void:
+	touch_controls.visible = SimSettings.show_touch_controls
+	desktop_hint.visible = not SimSettings.show_touch_controls
+
+
+func _on_action_changed(anim_name: String) -> void:
+	for k in _skill_badges.keys():
+		var btn: Button = _skill_badges[k]
+		btn.modulate = Color(1.25, 1.15, 0.75) if k == anim_name else Color.WHITE
+
+
+func _spawn_enemy(p_type: EnemyBase.EnemyType, x_pos: float) -> void:
+	var enemy := ENEMY_SCENE.instantiate() as EnemyBase
+	enemy.enemy_type = p_type
+	enemy.position = Vector2(x_pos, 490.0)
+	enemy.target_node = reinhard
+	enemy.defeated.connect(_on_enemy_defeated)
+	enemies_root.add_child(enemy)
+
+
+func _clear_enemies() -> void:
+	for child in enemies_root.get_children():
+		child.queue_free()
+
+
+func _on_enemy_defeated(enemy: EnemyBase) -> void:
+	_defeated_count += 1
+	_update_stats_ui()
+	if not SimSettings.auto_respawn:
+		return
+	var e_type := enemy.enemy_type
+	get_tree().create_timer(1.2).timeout.connect(func():
+		if is_inside_tree() and SimSettings.auto_respawn:
+			var side_x := randf_range(140.0, 420.0) if randf() < 0.5 else randf_range(860.0, 1140.0)
+			_spawn_enemy(e_type, side_x)
+	)
+
+
+func _on_hit_triggered(hit_world_pos: Vector2) -> void:
+	var stats := reinhard.get_current_move_stats()
+	var dmg: int = int(stats["damage"]) + randi_range(-5, 12)
+	var radius: float = float(stats["radius"])
+	var heavy: bool = bool(stats["heavy"])
+	var hit_any := false
+
+	for child in enemies_root.get_children():
+		if child is EnemyBase:
+			var enemy := child as EnemyBase
+			var dist := absf(enemy.global_position.x - hit_world_pos.x)
+			var dist_self := absf(enemy.global_position.x - reinhard.global_position.x)
+			if dist <= radius or dist_self <= radius * 0.75:
+				var kb_dir := signf(enemy.global_position.x - reinhard.global_position.x)
+				if kb_dir == 0.0:
+					kb_dir = reinhard.get_facing_dir()
+				enemy.take_hit(dmg, kb_dir, heavy)
+				hit_any = true
+				_combo += 1
+				_total_hits += 1
+
+	if hit_any:
+		_combo_timer = 2.8
+		combo_label.scale = Vector2(1.22, 1.22)
+		_update_stats_ui()
+		if heavy:
+			_shake_strength = maxf(_shake_strength, 9.0)
+			Engine.time_scale = 0.08
+			_hitstop_timer = 0.035
+
+
+func _update_stats_ui() -> void:
+	combo_label.text = "Combo: %d" % _combo
+	total_hits_label.text = "Total Hits: %d" % _total_hits
+	defeated_label.text = "Defeated: %d" % _defeated_count
+
+
+func _on_camera_shake_requested(intensity: float) -> void:
+	if SimSettings.screen_shake:
+		_shake_strength = maxf(_shake_strength, intensity * 18.0)
+
+
+func _toggle_pause() -> void:
+	Engine.time_scale = 1.0
+	_hitstop_timer = 0.0
+	reinhard.touch_move_dir = 0.0
+	var next_paused := not get_tree().paused
+	get_tree().paused = next_paused
+	pause_overlay.visible = next_paused
+
+
+func _open_options() -> void:
+	pause_overlay.visible = false
+	options_menu.visible = true
+
+
+func _on_options_closed() -> void:
+	pause_overlay.visible = true
+	_apply_touch_visibility()
+
+
+func _return_to_menu() -> void:
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MAIN_MENU_SCENE)

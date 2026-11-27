@@ -49,6 +49,7 @@ const ENEMY_CONFIG := {
 }
 
 const DAMAGE_NUMBER_SCENE := preload("res://scenes/ui/DamageNumber.tscn")
+const HIT_FLASH_SHADER := preload("res://assets/shaders/hit_flash.gdshader")
 
 @export var enemy_type: EnemyType = EnemyType.DUMMY
 
@@ -71,11 +72,15 @@ var _vel_x: float = 0.0
 var _vel_y: float = 0.0
 var _ground_y: float = 490.0
 var _flash_timer: float = 0.0
+var _flash_mat: ShaderMaterial = null
 var _is_dead: bool = false
 
 
 func _ready() -> void:
 	_ground_y = position.y
+	_flash_mat = ShaderMaterial.new()
+	_flash_mat.shader = HIT_FLASH_SHADER
+	sprite.material = _flash_mat
 	configure(enemy_type)
 
 
@@ -140,8 +145,12 @@ func _process(delta: float) -> void:
 
 	if _flash_timer > 0.0:
 		_flash_timer -= delta
+		if _flash_mat:
+			_flash_mat.set_shader_parameter("flash_amount", clampf(_flash_timer / 0.10, 0.0, 1.0))
 		if _flash_timer <= 0.0:
 			sprite.modulate = Color.WHITE
+			if _flash_mat:
+				_flash_mat.set_shader_parameter("flash_amount", 0.0)
 
 
 func take_hit(damage: int, knockback_dir: float, heavy: bool = false) -> void:
@@ -151,14 +160,20 @@ func take_hit(damage: int, knockback_dir: float, heavy: bool = false) -> void:
 	hp = maxi(0, hp - damage)
 	_update_hp_bar(false)
 
-	sprite.modulate = Color(2.4, 1.9, 1.9, 1.0)
-	_flash_timer = 0.08
+	if _flash_mat:
+		_flash_mat.set_shader_parameter("flash_color", Color(1.0, 0.92, 0.55, 1.0) if heavy else Color(1.0, 0.97, 0.92, 1.0))
+		_flash_mat.set_shader_parameter("flash_amount", 1.0 if heavy else 0.85)
+	_flash_timer = 0.11 if heavy else 0.08
 	sprite.scale = Vector2(1.26, 0.78) if heavy else Vector2(1.14, 0.88)
 	_set_anim_state(AnimState.HIT, true)
 
+	var base_spark: Color = ENEMY_CONFIG[enemy_type]["spark"]
+	var impact_pos := global_position + Vector2(0.0, float(ENEMY_CONFIG[enemy_type]["offset_y"]))
+	CombatVFX.spawn_slash_impact(get_parent(), impact_pos, knockback_dir, heavy, base_spark)
+
 	if hit_sparks:
-		var base_spark: Color = ENEMY_CONFIG[enemy_type]["spark"]
 		hit_sparks.position.y = float(ENEMY_CONFIG[enemy_type]["offset_y"])
+		hit_sparks.amount = 22 if heavy else 14
 		hit_sparks.color = Color(1.0, 0.9, 0.45) if heavy else base_spark
 		hit_sparks.restart()
 		hit_sparks.emitting = true
@@ -209,7 +224,7 @@ func _update_animation(delta: float) -> void:
 
 func _update_hp_bar(instant: bool) -> void:
 	var ratio := clampf(float(hp) / float(maxi(1, max_hp)), 0.0, 1.0)
-	hp_fill.size.x = 56.0 * ratio
+	hp_fill.size.x = 60.0 * ratio
 	if instant:
 		hp_trail.size.x = hp_fill.size.x
 
@@ -218,6 +233,9 @@ func _die() -> void:
 	_is_dead = true
 	hp_bg.visible = false
 	_set_anim_state(AnimState.DEATH, true)
+	var base_spark: Color = ENEMY_CONFIG[enemy_type]["spark"]
+	var death_pos := global_position + Vector2(0.0, float(ENEMY_CONFIG[enemy_type]["offset_y"]))
+	CombatVFX.spawn_ring(get_parent(), death_pos, 14.0, 74.0, Color(base_spark.r, base_spark.g, base_spark.b, 0.85), 0.28)
 	defeated.emit(self)
 	var tween := create_tween()
 	tween.tween_interval(0.32)

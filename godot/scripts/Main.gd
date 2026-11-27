@@ -24,12 +24,14 @@ var _total_hits: int = 0
 var _defeated_count: int = 0
 var _hitstop_timer: float = 0.0
 var _skill_badges: Dictionary = {}
+var _impact_flash: ColorRect = null
 
 
 func _ready() -> void:
 	hud.theme = LugunicaTheme.get_theme()
 	MusicManager.ensure_playing(get_tree())
 	_camera_base_pos = camera.position
+	_create_impact_flash()
 	pause_overlay.visible = false
 	options_menu.visible = false
 	_apply_touch_visibility()
@@ -213,6 +215,7 @@ func _on_hit_triggered(hit_world_pos: Vector2) -> void:
 			_shake_strength = maxf(_shake_strength, 9.0)
 			Engine.time_scale = 0.08
 			_hitstop_timer = 0.035
+			_trigger_impact_flash()
 
 
 func _update_stats_ui() -> void:
@@ -243,6 +246,23 @@ func _open_options() -> void:
 func _on_options_closed() -> void:
 	pause_overlay.visible = true
 	_apply_touch_visibility()
+
+
+func _create_impact_flash() -> void:
+	_impact_flash = ColorRect.new()
+	_impact_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_impact_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_impact_flash.color = Color(1.0, 0.96, 0.85, 0.0)
+	hud.add_child(_impact_flash)
+	hud.move_child(_impact_flash, 0)
+
+
+func _trigger_impact_flash() -> void:
+	if _impact_flash == null:
+		return
+	_impact_flash.color.a = 0.14
+	var tw := create_tween()
+	tw.tween_property(_impact_flash, "color:a", 0.0, 0.14)
 
 
 func _return_to_menu() -> void:

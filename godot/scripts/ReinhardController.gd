@@ -109,15 +109,25 @@ func _physics_process(delta: float) -> void:
 			if _step_accum >= 0.24:
 				_step_accum = 0.0
 				_play_sfx("footstep", -11.0)
+				CombatVFX.spawn_dust_puff(get_parent(), global_position, 3, 14.0)
 			body_player.position.y = -absf(sin(_walk_bob_time)) * 8.0
+			body_player.rotation = lerpf(body_player.rotation, dir * 0.055, clampf(delta * 14.0, 0.0, 1.0))
 			if body_player.current_animation != "front":
 				_set_body_only("front", true)
 	elif _is_grounded and not _is_busy:
 		_walk_bob_time = 0.0
 		_step_accum = 0.18
 		body_player.position.y = 0.0
+		body_player.rotation = lerpf(body_player.rotation, 0.0, clampf(delta * 14.0, 0.0, 1.0))
 		if body_player.current_animation != "idle":
 			_set_body_only("idle", true)
+	else:
+		body_player.rotation = lerpf(body_player.rotation, 0.0, clampf(delta * 16.0, 0.0, 1.0))
+
+	# Smoothly return body squash-and-stretch to rest scale
+	var target_sx: float = -1.0 if _facing_right else 1.0
+	body_player.scale.x = lerpf(body_player.scale.x, target_sx, clampf(delta * 14.0, 0.0, 1.0))
+	body_player.scale.y = lerpf(body_player.scale.y, 1.0, clampf(delta * 14.0, 0.0, 1.0))
 
 	# Jump physics
 	if not _is_grounded:
@@ -128,6 +138,8 @@ func _physics_process(delta: float) -> void:
 			_velocity_y = 0.0
 			_is_grounded = true
 			body_player.position.y = 0.0
+			body_player.scale = Vector2(target_sx * 1.12, 0.88)
+			CombatVFX.spawn_dust_puff(get_parent(), global_position, 9, 44.0)
 			_play_sfx("land", -4.0)
 			if not _is_busy:
 				_set_body_only("idle", true)
@@ -145,6 +157,9 @@ func jump() -> void:
 	_is_grounded = false
 	_velocity_y = jump_velocity
 	body_player.position.y = 0.0
+	var sx: float = -1.0 if _facing_right else 1.0
+	body_player.scale = Vector2(sx * 0.88, 1.14)
+	CombatVFX.spawn_dust_puff(get_parent(), global_position, 7, 30.0)
 	_play_sfx("jump", -3.0)
 	if not _is_busy:
 		_set_body_only("front", true)
@@ -162,6 +177,10 @@ func play_action(anim_name: String, force_loop: Variant = null) -> void:
 	var vfx_name: String = VFX_MAP.get(anim_name, "empty")
 	if vfx_player.has_animation(vfx_name):
 		vfx_player.play(vfx_name, should_loop and vfx_name != "empty", true)
+	if anim_name == "back":
+		CombatVFX.spawn_ring(get_parent(), global_position + Vector2(0, -64), 16.0, 68.0, Color(0.65, 0.88, 1.0, 0.75), 0.22)
+	elif anim_name == "skill5":
+		CombatVFX.spawn_ring(get_parent(), global_position + Vector2(0, -64), 24.0, 145.0, Color(1.0, 0.88, 0.45, 0.85), 0.35)
 
 
 func _set_body_only(anim_name: String, loop: bool) -> void:

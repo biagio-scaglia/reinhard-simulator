@@ -1,0 +1,13 @@
+# Godot 4 cache & imports
+godot/.godot/
+*.tmp
+*.apk
+*.idsig
+
+# Obsidian personal workspace state
+vault/.obsidian/workspace.json
+vault/.obsidian/workspace-mobile.json
+
+# OS files
+.DS_Store
+Thumbs.db

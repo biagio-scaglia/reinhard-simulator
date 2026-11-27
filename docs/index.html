@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reinhard Simulator — Sword Saint Anti-Stress Arena</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="crest">⚔</span>
+        <span>REINHARD SIMULATOR</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#enemies">Enemies</a>
+        <a href="#controls">Moves &amp; Controls</a>
+        <a href="#tech">Architecture</a>
+        <a class="btn btn-sm" href="https://github.com/biagio-scaglia/reinhard-simulator" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <div class="hero-card panel">
+        <span class="badge">NON-COMMERCIAL FAN PROJECT • GODOT 4 &amp; SPINE 3.6</span>
+        <h1>REINHARD SIMULATOR</h1>
+        <p class="subtitle">
+          An anti-stress 2D action sandbox set in the Lugunica Royal Courtyard.
+          Chain flashy Spine skills, launch slimes &amp; cultists across the hall, and enjoy
+          procedural SFX &amp; heroic OST on both <strong>PC</strong> and <strong>Android</strong>.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/biagio-scaglia/reinhard-simulator" target="_blank" rel="noopener">
+            View Repository
+          </a>
+          <a class="btn btn-secondary" href="#enemies">Explore Bestiary</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-val">12</span>
+            <span class="stat-lbl">Spine Animations</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val">4</span>
+            <span class="stat-lbl">Animated Enemies</span>
+          </div>
+          <div class="stat">
+            <span class="stat-val">17+1</span>
+            <span class="stat-lbl">SFX &amp; Looping OST</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-stage panel">
+        <div class="stage-floor"></div>
+        <div class="sprite sprite-reinhard" role="img" aria-label="Reinhard van Astrea idle animation"></div>
+        <p class="stage-caption">Sword Saint — Live 2× Pixel Art</p>
+      </div>
+    </section>
+
+    <section id="enemies" class="section container">
+      <div class="section-head">
+        <h2>Anti-Stress Bestiary</h2>
+        <p>Four custom 4×4 pixel-art spritesheets (Idle, Move, Hit, Death) that never fight back.</p>
+      </div>
+
+      <div class="enemy-grid">
+        <article class="panel enemy-card">
+          <div class="enemy-preview">
+            <div class="sprite sprite-dummy" aria-label="Training Dummy"></div>
+          </div>
+          <h3>Training Dummy</h3>
+          <span class="tag">600 HP • Stationary</span>
+          <p>Reinforced oak &amp; straw target with Lugunica crest. Built for endless combo practice.</p>
+        </article>
+
+        <article class="panel enemy-card">
+          <div class="enemy-preview">
+            <div class="sprite sprite-slime" aria-label="Mana Slime"></div>
+          </div>
+          <h3>Mana Slime</h3>
+          <span class="tag">140 HP • Bouncy</span>
+          <p>Translucent cobalt slime with a floating mana core. Flies across the room on heavy hits.</p>
+        </article>
+
+        <article class="panel enemy-card">
+          <div class="enemy-preview">
+            <div class="sprite sprite-cultist" aria-label="Witch Cultist"></div>
+          </div>
+          <h3>Witch Cultist</h3>
+          <span class="tag">220 HP • Stalker</span>
+          <p>Cloaked cultist with glowing magenta eyes. Approaches slowly so you can cleave waves.</p>
+        </article>
+
+        <article class="panel enemy-card">
+          <div class="enemy-preview">
+            <div class="sprite sprite-knight" aria-label="Royal Knight"></div>
+          </div>
+          <h3>Royal Knight</h3>
+          <span class="tag">320 HP • Sparring</span>
+          <p>Silver-armored Lugunica knight with shield and cape, ready for honorable duels.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="controls" class="section container">
+      <div class="section-head">
+        <h2>Moves &amp; Controls</h2>
+        <p>Playable with Keyboard on PC or full on-screen D-Pad &amp; Action Pad on Android.</p>
+      </div>
+
+      <div class="controls-grid">
+        <div class="panel move-item"><kbd>A / D</kbd><span>Walk Left / Right</span></div>
+        <div class="panel move-item"><kbd>W / ↑</kbd><span>Jump with Ground Shadow</span></div>
+        <div class="panel move-item"><kbd>S</kbd><span>Teleport Backstep</span></div>
+        <div class="panel move-item"><kbd>Space / J</kbd><span>Attack1 (Quick Slash)</span></div>
+        <div class="panel move-item"><kbd>1</kbd><span>Skill 1 (Blade Flurry)</span></div>
+        <div class="panel move-item"><kbd>2</kbd><span>Skill 2 (Heavy Leap)</span></div>
+        <div class="panel move-item"><kbd>3</kbd><span>Skill 3 (Ground Slam)</span></div>
+        <div class="panel move-item"><kbd>4 / 5</kbd><span>Skill 5 (Ultimate)</span></div>
+        <div class="panel move-item"><kbd>C</kbd><span>Cast / Item Chime</span></div>
+        <div class="panel move-item"><kbd>ESC</kbd><span>Pause &amp; Options</span></div>
+      </div>
+    </section>
+
+    <section id="tech" class="section container">
+      <div class="section-head">
+        <h2>Under the Hood</h2>
+        <p>Built cleanly in Godot 4 with zero external C++ engine builds.</p>
+      </div>
+
+      <div class="tech-grid">
+        <div class="panel tech-card">
+          <h3>Pure GDScript Spine 3.6</h3>
+          <p><code>Spine36Player.gd</code> parses Spine JSON &amp; Atlas files directly in Godot 4, including bone timelines, additive VFX slots, Bézier curves, and Android APK <code>_atlas.json</code> fallback.</p>
+        </div>
+        <div class="panel tech-card">
+          <h3>Procedural Audio &amp; OST</h3>
+          <p>17 synthesized <code>.wav</code> sound effects mapped dynamically via Spine <code>Sound3: setHitSound</code> events, plus a seamless 16-second looping <code>ost_lugunica.wav</code>.</p>
+        </div>
+        <div class="panel tech-card">
+          <h3>Game Feel &amp; Obsidian Vault</h3>
+          <p>Includes 35ms heavy-hit hitstop, screen shake, floating damage numbers, HP damage trails, and a full GameDev Obsidian Vault in <code>vault/</code>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Reinhard Simulator — Non-commercial fan project for learning &amp; stress relief.</p>
+      <a href="https://github.com/biagio-scaglia/reinhard-simulator" target="_blank" rel="noopener">github.com/biagio-scaglia/reinhard-simulator</a>
+    </div>
+  </footer>
+</body>
+</html>

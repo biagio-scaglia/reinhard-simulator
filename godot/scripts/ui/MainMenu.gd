@@ -1,0 +1,36 @@
+extends Control
+## Start Menu for Reinhard Simulator with live animated Reinhard preview.
+
+const ARENA_SCENE := "res://scenes/Main.tscn"
+
+@onready var play_btn: Button = $LeftPanel/Margin/VBox/PlayButton
+@onready var options_btn: Button = $LeftPanel/Margin/VBox/OptionsButton
+@onready var quit_btn: Button = $LeftPanel/Margin/VBox/QuitButton
+@onready var options_menu: Control = $OptionsMenu
+
+
+func _ready() -> void:
+	theme = LugunicaTheme.get_theme()
+	MusicManager.ensure_playing(get_tree())
+	options_menu.visible = false
+	options_menu.closed.connect(_on_options_closed)
+	play_btn.pressed.connect(_on_play_pressed)
+	options_btn.pressed.connect(_on_options_pressed)
+	quit_btn.pressed.connect(_on_quit_pressed)
+	play_btn.grab_focus()
+
+
+func _on_play_pressed() -> void:
+	get_tree().change_scene_to_file(ARENA_SCENE)
+
+
+func _on_options_pressed() -> void:
+	options_menu.visible = true
+
+
+func _on_options_closed() -> void:
+	play_btn.grab_focus()
+
+
+func _on_quit_pressed() -> void:
+	get_tree().quit()

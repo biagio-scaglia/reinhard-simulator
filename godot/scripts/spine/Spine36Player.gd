@@ -150,7 +150,7 @@ func _clear_skeleton() -> void:
 func _parse_atlas(p_atlas_path: String) -> bool:
 	var file := FileAccess.open(p_atlas_path, FileAccess.READ)
 	if file == null:
-		return false
+		return _parse_atlas_json(p_atlas_path.replace(".atlas", "_atlas.json"))
 
 	var base_dir := p_atlas_path.get_base_dir()
 	var lines := file.get_as_text().split("\n")
@@ -217,6 +217,52 @@ func _parse_atlas(p_atlas_path: String) -> bool:
 		atlas_tex.region = Rect2(xy.x, xy.y, sz.y, sz.x) if is_rot else Rect2(xy.x, xy.y, sz.x, sz.y)
 		reg["atlas_texture"] = atlas_tex
 
+	return true
+
+
+func _parse_atlas_json(p_json_atlas_path: String) -> bool:
+	var file := FileAccess.open(p_json_atlas_path, FileAccess.READ)
+	if file == null:
+		return false
+	var parsed = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return false
+	var data: Dictionary = parsed
+	var base_dir := p_json_atlas_path.get_base_dir()
+	var tex_cache: Dictionary = {}
+
+	for reg_name in data.keys():
+		var item: Dictionary = data[reg_name]
+		var page_name: String = str(item.get("page", ""))
+		if not tex_cache.has(page_name):
+			var tex := load(base_dir.path_join(page_name)) as Texture2D
+			if tex == null:
+				return false
+			tex_cache[page_name] = tex
+
+		var xy_arr: Array = item.get("xy", [0, 0])
+		var sz_arr: Array = item.get("size", [0, 0])
+		var orig_arr: Array = item.get("orig", [0, 0])
+		var off_arr: Array = item.get("offset", [0, 0])
+		var xy := Vector2(float(xy_arr[0]), float(xy_arr[1]))
+		var sz := Vector2(float(sz_arr[0]), float(sz_arr[1]))
+		var orig := Vector2(float(orig_arr[0]), float(orig_arr[1]))
+		var off := Vector2(float(off_arr[0]), float(off_arr[1]))
+		var is_rot := bool(item.get("rotate", false))
+
+		var atlas_tex := AtlasTexture.new()
+		atlas_tex.atlas = tex_cache[page_name]
+		atlas_tex.region = Rect2(xy.x, xy.y, sz.y, sz.x) if is_rot else Rect2(xy.x, xy.y, sz.x, sz.y)
+
+		_atlas_regions[str(reg_name)] = {
+			"texture": tex_cache[page_name],
+			"rotate": is_rot,
+			"xy": xy,
+			"size": sz,
+			"orig": orig,
+			"offset": off,
+			"atlas_texture": atlas_tex,
+		}
 	return true
 
 

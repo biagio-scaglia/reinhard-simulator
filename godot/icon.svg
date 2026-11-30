@@ -1,5 +1,93 @@
-<svg height="128" width="128" xmlns="http://www.w3.org/2000/svg">
-  <rect width="128" height="128" rx="20" fill="#181825"/>
-  <path d="M64 18 L84 52 L114 64 L84 76 L64 110 L44 76 L14 64 L44 52 Z" fill="#f38ba8"/>
-  <circle cx="64" cy="64" r="14" fill="#cdd6f4"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.42" r="0.75">
+      <stop offset="0" stop-color="#2a3a8c"/>
+      <stop offset="0.55" stop-color="#151b48"/>
+      <stop offset="1" stop-color="#080a1c"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0a8"/>
+      <stop offset="0.5" stop-color="#e8b84a"/>
+      <stop offset="1" stop-color="#8a5c1e"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="496" height="496" rx="96" fill="url(#bg)"/>
+  <rect x="22" y="22" width="468" height="468" rx="84" fill="none" stroke="url(#rim)" stroke-width="8"/>
+  <rect x="36" y="36" width="440" height="440" rx="72" fill="none" stroke="#a3233a" stroke-width="4" opacity="0.8"/>
+  <g transform="translate(40 40) scale(0.84375)">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3b8"/>
+      <stop offset="0.45" stop-color="#f0c45a"/>
+      <stop offset="1" stop-color="#a8732a"/>
+    </linearGradient>
+    <linearGradient id="goldSide" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0a8"/>
+      <stop offset="0.5" stop-color="#e8b84a"/>
+      <stop offset="1" stop-color="#8a5c1e"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.5" stop-color="#e3e9f8"/>
+      <stop offset="0.51" stop-color="#aab6d4"/>
+      <stop offset="1" stop-color="#7d89ad"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.45" r="0.5">
+      <stop offset="0" stop-color="#fff2c0" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#f0b850" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#f0b850" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gem" cx="0.38" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffb3b8"/>
+      <stop offset="0.35" stop-color="#e0303f"/>
+      <stop offset="1" stop-color="#6e0f1e"/>
+    </radialGradient>
+    <!-- one wing (left); the right one is mirrored -->
+    <g id="wing">
+      <path d="M236 250 C196 214 150 196 92 196 C110 206 124 214 134 224 C104 222 80 226 56 238 C84 240 108 246 124 256 C98 262 78 272 62 290 C92 284 118 284 138 290 C120 302 108 316 100 336 C132 318 166 306 200 300 C214 296 228 288 236 278 Z"
+            fill="url(#goldSide)" stroke="#5c3a12" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M226 252 C196 230 160 216 118 210" fill="none" stroke="#fff6c8" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+      <path d="M210 270 C180 256 150 250 112 252" fill="none" stroke="#7a4f18" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+      <path d="M206 288 C178 286 152 292 130 304" fill="none" stroke="#7a4f18" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+    </g>
+  </defs>
+
+  <!-- halo + sunburst -->
+  <circle cx="256" cy="240" r="230" fill="url(#halo)"/>
+  <g stroke="#f6d27a" stroke-width="6" stroke-linecap="round" opacity="0.35">
+    <line x1="256" y1="40" x2="256" y2="90"/>
+    <line x1="256" y1="40" x2="256" y2="90" transform="rotate(30 256 240)"/>
+    <line x1="256" y1="40" x2="256" y2="90" transform="rotate(60 256 240)"/>
+    <line x1="256" y1="40" x2="256" y2="90" transform="rotate(-30 256 240)"/>
+    <line x1="256" y1="40" x2="256" y2="90" transform="rotate(-60 256 240)"/>
+    <line x1="256" y1="40" x2="256" y2="90" transform="rotate(90 256 240)"/>
+    <line x1="256" y1="40" x2="256" y2="90" transform="rotate(-90 256 240)"/>
+  </g>
+  <!-- crimson ring -->
+  <circle cx="256" cy="246" r="150" fill="none" stroke="#a3233a" stroke-width="10"/>
+  <circle cx="256" cy="246" r="162" fill="none" stroke="url(#gold)" stroke-width="5"/>
+  <circle cx="256" cy="246" r="138" fill="none" stroke="url(#gold)" stroke-width="3" opacity="0.8"/>
+
+  <!-- wings -->
+  <use xlink:href="#wing"/>
+  <use xlink:href="#wing" transform="translate(512 0) scale(-1 1)"/>
+
+  <!-- blade -->
+  <path d="M256 36 L274 70 L274 330 L238 330 L238 70 Z" fill="url(#blade)" stroke="#2a2f4a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M256 74 L256 318" stroke="#8d99bb" stroke-width="5"/>
+  <path d="M249 60 L249 320" stroke="#ffffff" stroke-width="3" opacity="0.8"/>
+  <!-- crossguard -->
+  <path d="M168 334 C196 322 228 326 256 330 C284 326 316 322 344 334 C334 346 320 350 304 348 L208 348 C192 350 178 346 168 334 Z"
+        fill="url(#gold)" stroke="#5c3a12" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="168" cy="334" r="10" fill="url(#gold)" stroke="#5c3a12" stroke-width="4"/>
+  <circle cx="344" cy="334" r="10" fill="url(#gold)" stroke="#5c3a12" stroke-width="4"/>
+  <!-- gem -->
+  <path d="M256 318 L274 338 L256 358 L238 338 Z" fill="url(#gem)" stroke="#3d0812" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M250 330 L256 324 L262 330" fill="none" stroke="#ffe0e3" stroke-width="3" stroke-linecap="round"/>
+  <!-- grip + pommel -->
+  <rect x="244" y="352" width="24" height="68" rx="6" fill="#243a8a" stroke="#141c47" stroke-width="5"/>
+  <path d="M246 366 L266 376 M246 382 L266 392 M246 398 L266 408" stroke="#4f6fd0" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="256" cy="434" r="20" fill="url(#gold)" stroke="#5c3a12" stroke-width="5"/>
+  <circle cx="250" cy="428" r="6" fill="#fff6c8" opacity="0.8"/>
+  </g>
 </svg>

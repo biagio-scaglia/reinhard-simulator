@@ -126,17 +126,98 @@ func _ready() -> void:
 	}
 	for anim_key in _skill_badges.keys():
 		var btn: Button = _skill_badges[anim_key]
-		btn.pressed.connect(func(): reinhard.play_action(anim_key))
+		btn.pressed.connect(func(): reinhard.request_action(anim_key))
+		btn.text = SKILL_CAPTIONS.get(anim_key, btn.text)
+		btn.add_theme_font_size_override("font_size", 13 if anim_key != "attack1" else 16)
 
-	# Initial anti-stress lineup
-	_spawn_enemy(EnemyBase.EnemyType.DUMMY, 280.0)
-	_spawn_enemy(EnemyBase.EnemyType.SLIME, 860.0)
-	_spawn_enemy(EnemyBase.EnemyType.CULTIST, 1000.0)
-	_spawn_enemy(EnemyBase.EnemyType.KNIGHT, 1130.0)
+	# Round skill orbs with themed rings; the ultimate glows.
+	var orb_colors := {
+		"attack1": Color(1.0, 0.45, 0.35), "skill1": Color(0.45, 0.8, 1.0), "skill2": Color(0.55, 0.65, 1.0),
+		"skill3": Color(0.75, 0.55, 1.0), "skill5": Color(1.0, 0.82, 0.35), "cast": Color(0.5, 1.0, 0.75),
+	}
+	for anim_key in _skill_badges.keys():
+		var orb: Button = _skill_badges[anim_key]
+		ButtonFX.style_skill_orb(orb, orb_colors[anim_key], anim_key in ["attack1", "skill5"])
+	ButtonFX.pulse_glow(_skill_badges["skill5"])
+	# Orb layout (ActionPad local coords): arc of skills around the big SLASH orb.
+	var orb_layout := {
+		"attack1": [Vector2(240, 76), 100.0], "skill5": [Vector2(250, -22), 84.0],
+		"skill1": [Vector2(152, 100), 74.0], "skill2": [Vector2(156, 16), 74.0],
+		"skill3": [Vector2(66, 100), 74.0], "cast": [Vector2(72, 16), 74.0],
+	}
+	for anim_key in orb_layout.keys():
+		var o: Button = _skill_badges[anim_key]
+		var side: float = orb_layout[anim_key][1]
+		o.custom_minimum_size = Vector2(side, side)
+		o.size = Vector2(side, side)
+		o.position = orb_layout[anim_key][0]
+	btn_jump.position = Vector2(46, -26)
+	for dpad_btn in [btn_left, btn_right, btn_jump, btn_dodge]:
+		ButtonFX.style_skill_orb(dpad_btn, Color(0.7, 0.78, 0.95))
+	btn_left.text = "◀"
+	btn_right.text = "▶"
+	for arrow in [btn_left, btn_right]:
+		arrow.add_theme_font_override("font", LugunicaTheme.body_font())
+		arrow.add_theme_font_size_override("font_size", 44)
+	ButtonFX.decorate(hud)
+
+	# Pad buttons are driven by raw touches (see _input) so several fingers work at
+	# once: Godot's Button only follows the single emulated mouse pointer.
+	_pad_buttons = [btn_left, btn_right, btn_jump, btn_dodge]
+	for b in _skill_badges.values():
+		_pad_buttons.append(b)
+	for b in _pad_buttons:
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pad_actions = {
+		btn_jump: func(): reinhard.jump(),
+		btn_dodge: func(): reinhard.request_action("back"),
+	}
+	for anim_key in _skill_badges.keys():
+		_pad_actions[_skill_badges[anim_key]] = reinhard.request_action.bind(anim_key)
+	_btn_left = btn_left
+	_btn_right = btn_right
+
+	# Gameplay buttons must never keep keyboard focus: Space is both "attack" and
+	# ui_accept, so a focused "+ Slime" button would spawn a slime on every swing.
+	for btn in find_children("*", "Button", true, false):
+		if not pause_overlay.is_ancestor_of(btn) and not options_menu.is_ancestor_of(btn):
+			(btn as Button).focus_mode = Control.FOCUS_NONE
+
 	_update_stats_ui()
+
+	# Intro cutscene; the opponents enter once it ends (or is skipped).
+	cinematics = Cinematics.new()
+	add_child(cinematics)
+	cinematics.intro_finished.connect(_spawn_initial_lineup, CONNECT_ONE_SHOT)
+	hud.visible = false
+	cinematics.intro_finished.connect(func(): _fade_in_hud(), CONNECT_ONE_SHOT)
+	cinematics.play_intro(self, reinhard)
+
+
+func _spawn_initial_lineup() -> void:
+	var lineup := [[EnemyBase.EnemyType.DUMMY, 280.0], [EnemyBase.EnemyType.SLIME, 860.0],
+		[EnemyBase.EnemyType.CULTIST, 1000.0], [EnemyBase.EnemyType.KNIGHT, 1130.0]]
+	for i in lineup.size():
+		get_tree().create_timer(0.25 + i * 0.18, false).timeout.connect(func():
+			_spawn_enemy(lineup[i][0], lineup[i][1])
+		)
+
+
+func _fade_in_hud() -> void:
+	hud.visible = true
+	hud.modulate.a = 0.0
+	create_tween().tween_property(hud, "modulate:a", 1.0, 0.5)
+
+
+func request_shake(amount: float) -> void:
+	if SimSettings.screen_shake:
+		_shake_strength = maxf(_shake_strength, amount)
 
 
 func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	_heavy_fx_cooldown -= delta / maxf(Engine.time_scale, 0.01)
 	if _hitstop_timer > 0.0:
 		_hitstop_timer -= delta / maxf(Engine.time_scale, 0.01)
 		if _hitstop_timer <= 0.0:

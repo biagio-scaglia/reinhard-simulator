@@ -88,6 +88,9 @@ var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_index: int = 0
 var sfx_muted: bool = false
 var touch_move_dir: float = 0.0
+var _buffered_action: String = ""
+var _cancel_time: float = 0.0
+var _last_hit_times: Dictionary = {}
 
 
 func _ready() -> void:

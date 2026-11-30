@@ -18,8 +18,9 @@ var _showcase_home_x := 0.0
 
 
 func _ready() -> void:
+	SimSettings.load_once()
 	theme = LugunicaTheme.get_theme()
-	MusicManager.ensure_playing(get_tree())
+	MusicManager.ensure_playing(get_tree(), "menu")
 	options_menu.visible = false
 	options_menu.closed.connect(_on_options_closed)
 	play_btn.pressed.connect(_on_play_pressed)

@@ -213,6 +213,7 @@ func _spawn_enemy(p_type: EnemyBase.EnemyType, x_pos: float) -> void:
 
 
 func _clear_enemies() -> void:
+	_spawn_generation += 1  # cancels pending auto-respawns
 	for child in enemies_root.get_children():
 		child.queue_free()
 

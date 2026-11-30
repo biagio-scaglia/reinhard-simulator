@@ -97,7 +97,7 @@ func _spawn_torch_glows() -> void:
 func _spawn_window_moonlight() -> void:
 	var add_mat := CanvasItemMaterial.new()
 	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	for wx in [7, 12, 17]:
+	for wx in [2, 7, 12, 17]:
 		var beam := Polygon2D.new()
 		beam.material = add_mat
 		var x0 := float(wx * TILE_SIZE + 10)

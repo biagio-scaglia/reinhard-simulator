@@ -3,6 +3,35 @@ extends RefCounted
 ## Programmatic Royal Lugunica UI Theme (midnight indigo, royal crimson, antique gold).
 
 static var _cached_theme: Theme = null
+static var _title_font: Font = null
+static var _body_font: Font = null
+
+const CINZEL_PATH := "res://assets/fonts/Cinzel.ttf"
+const BODY_PATH := "res://assets/fonts/AlegreyaSans-Bold.ttf"
+
+
+## Cinzel (Bold weight): titles, buttons, numbers. Falls back to the body font for
+## glyphs Cinzel lacks (e.g. arrows).
+static func title_font() -> Font:
+	if _title_font == null:
+		var fv := FontVariation.new()
+		fv.base_font = load(CINZEL_PATH)
+		fv.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
+		fv.fallbacks = [body_font()]
+		_title_font = fv
+	return _title_font
+
+
+## Alegreya Sans Bold: readable body text on small phone screens.
+static func body_font() -> Font:
+	if _body_font == null:
+		_body_font = load(BODY_PATH)
+	return _body_font
+
+
+## Applies the title font to a label/button.
+static func use_title_font(c: Control) -> void:
+	c.add_theme_font_override("font", title_font())
 
 
 static func get_theme() -> Theme:

@@ -208,6 +208,36 @@ func set_facing_right(facing_right: bool) -> void:
 	facing_changed.emit(facing_right)
 
 
+## The Spine actions move the MAIN bone (root motion) instead of the node: when an
+## action ends or is interrupted, bake that displacement into the node position so
+## Reinhard does not snap back to where the move started.
+func _commit_root_motion() -> void:
+	if body_player.current_animation not in ACTION_ANIMS:
+		return
+	var offset_x := body_player.get_bone_offset_from_setup(ROOT_MOTION_BONE).x
+	if absf(offset_x) < 0.5:
+		return
+	var new_x := clampf(position.x + offset_x, arena_min_x, arena_max_x)
+	var applied := new_x - position.x
+	position.x = new_x
+	# Keep a still-running VFX animation anchored in the world.
+	vfx_player.position.x -= applied
+
+
+## World position of Reinhard's body on the ground line, root motion included.
+func get_body_world_position() -> Vector2:
+	return Vector2(global_position.x + body_player.get_bone_offset_from_setup(ROOT_MOTION_BONE).x, global_position.y)
+
+
+func _collect_last_hit_times() -> Dictionary:
+	var result := {}
+	for anim_name in body_player.get_animation_names():
+		var times := body_player.get_event_times(anim_name, "Hit")
+		if not times.is_empty():
+			result[anim_name] = times[times.size() - 1]
+	return result
+
+
 func get_facing_dir() -> float:
 	return 1.0 if _facing_right else -1.0
 

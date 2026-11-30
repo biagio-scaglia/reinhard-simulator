@@ -353,6 +353,65 @@ func _create_impact_flash() -> void:
 	hud.move_child(_impact_flash, 0)
 
 
+func _create_combo_counter() -> void:
+	_combo_box = VBoxContainer.new()
+	_combo_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_combo_box.position = Vector2(1280 - 250, 150)
+	_combo_box.size = Vector2(220, 150)
+	_combo_box.pivot_offset = Vector2(110, 60)
+	_combo_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_combo_box.add_theme_constant_override("separation", -8)
+	_combo_box.modulate.a = 0.0
+
+	_combo_big = Label.new()
+	LugunicaTheme.use_title_font(_combo_big)
+	_combo_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_combo_big.add_theme_font_size_override("font_size", 64)
+	_combo_big.add_theme_color_override("font_color", Color(1.0, 0.88, 0.5))
+	_combo_big.add_theme_color_override("font_outline_color", Color(0.12, 0.05, 0.08))
+	_combo_big.add_theme_constant_override("outline_size", 10)
+	_combo_big.add_theme_color_override("font_shadow_color", Color(0.9, 0.3, 0.2, 0.55))
+	_combo_big.add_theme_constant_override("shadow_offset_x", 3)
+	_combo_big.add_theme_constant_override("shadow_offset_y", 4)
+	_combo_box.add_child(_combo_big)
+
+	var hits := Label.new()
+	hits.text = "HITS"
+	hits.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hits.add_theme_font_size_override("font_size", 18)
+	hits.add_theme_color_override("font_color", Color(0.92, 0.94, 1.0))
+	hits.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.1))
+	hits.add_theme_constant_override("outline_size", 6)
+	_combo_box.add_child(hits)
+
+	_combo_tier = Label.new()
+	LugunicaTheme.use_title_font(_combo_tier)
+	_combo_tier.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_combo_tier.add_theme_font_size_override("font_size", 22)
+	_combo_tier.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.1))
+	_combo_tier.add_theme_constant_override("outline_size", 7)
+	_combo_box.add_child(_combo_tier)
+	hud.add_child(_combo_box)
+	hud.move_child(_combo_box, 2)
+
+
+func _punch_combo_counter() -> void:
+	if _combo_box:
+		_combo_box.scale = Vector2(1.28, 1.28)
+		_combo_box.rotation = randf_range(-0.05, 0.05)
+
+
+func _create_vignette() -> void:
+	var vignette := ColorRect.new()
+	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://assets/shaders/vignette.gdshader")
+	vignette.material = mat
+	hud.add_child(vignette)
+	hud.move_child(vignette, 0)
+
+
 func _trigger_impact_flash() -> void:
 	if _impact_flash == null:
 		return

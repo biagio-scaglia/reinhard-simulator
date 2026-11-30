@@ -217,6 +217,7 @@ func play_action(anim_name: String, force_loop: Variant = null) -> void:
 func _set_body_only(anim_name: String, loop: bool) -> void:
 	if not body_player.has_animation(anim_name):
 		return
+	_commit_root_motion()
 	body_player.play(anim_name, loop, true)
 	action_changed.emit(anim_name)
 

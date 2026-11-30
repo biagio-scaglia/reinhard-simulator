@@ -156,7 +156,29 @@ func _process(delta: float) -> void:
 				_flash_mat.set_shader_parameter("flash_amount", 0.0)
 
 
-func take_hit(damage: int, knockback_dir: float, heavy: bool = false) -> void:
+func is_dead() -> bool:
+	return _is_dead
+
+
+func _apply_separation(delta: float) -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var push := 0.0
+	for other in parent.get_children():
+		if other == self or not (other is EnemyBase) or (other as EnemyBase)._is_dead:
+			continue
+		var dx := position.x - (other as Node2D).position.x
+		var adx := absf(dx)
+		if adx < SEPARATION_DIST:
+			# Deterministic tie-break when two enemies share the same x.
+			var dir := signf(dx) if adx > 0.01 else (1.0 if get_index() > other.get_index() else -1.0)
+			push += dir * (SEPARATION_DIST - adx)
+	if push != 0.0:
+		position.x = clampf(position.x + push * clampf(delta * 6.0, 0.0, 1.0), 70.0, 1210.0)
+
+
+func take_hit(damage: int, knockback_dir: float, heavy: bool = false, crit: bool = false) -> void:
 	if _is_dead:
 		return
 

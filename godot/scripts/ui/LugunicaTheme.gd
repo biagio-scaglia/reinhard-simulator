@@ -39,6 +39,10 @@ static func get_theme() -> Theme:
 		return _cached_theme
 
 	var t := Theme.new()
+	t.default_font = body_font()
+	t.default_font_size = 18
+	t.set_font("font", "Button", title_font())
+	t.set_font("font", "CheckButton", body_font())
 
 	# Panels: deep midnight indigo + antique gold border + soft drop shadow
 	var panel_sb := StyleBoxFlat.new()

@@ -61,10 +61,21 @@ var _combo_box: VBoxContainer = null
 
 
 func _ready() -> void:
+	# Main must keep receiving input while paused (ESC to resume); the gameplay
+	# nodes stay pausable explicitly.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for path in ["Arena", "AmbientMotes", "ArenaTiles", "Camera2D"]:
+		var n := get_node_or_null(path)
+		if n:
+			n.process_mode = Node.PROCESS_MODE_PAUSABLE
+	SimSettings.load_once()
+	_best_combo = SimSettings.best_combo
 	hud.theme = LugunicaTheme.get_theme()
-	MusicManager.ensure_playing(get_tree())
+	MusicManager.ensure_playing(get_tree(), "battle")
 	_camera_base_pos = camera.position
+	_create_vignette()
 	_create_impact_flash()
+	_create_combo_counter()
 	pause_overlay.visible = false
 	options_menu.visible = false
 	_apply_touch_visibility()

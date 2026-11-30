@@ -356,8 +356,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _apply_touch_visibility() -> void:
-	touch_controls.visible = SimSettings.show_touch_controls
-	desktop_hint.visible = not SimSettings.show_touch_controls
+	# Mobile-only game: the touch pad is always on, no keyboard hints.
+	touch_controls.visible = true
+	desktop_hint.visible = false
 
 
 func _on_action_changed(anim_name: String) -> void:

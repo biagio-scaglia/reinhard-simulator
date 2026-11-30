@@ -98,3 +98,78 @@ static func spawn_dust_puff(parent: Node, world_pos: Vector2, count: int = 8, sp
 	var tw := dust.create_tween()
 	tw.tween_interval(0.45)
 	tw.tween_callback(dust.queue_free)
+
+
+## Crescent sword trail for moves whose Spine VFX track is empty (attack1, skill1).
+static func spawn_sword_arc(parent: Node, world_pos: Vector2, facing_dir: float) -> void:
+	if parent == null:
+		return
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var arc := Polygon2D.new()
+	arc.z_index = 22
+	arc.material = add_mat
+	arc.global_position = world_pos + Vector2(facing_dir * 40.0, 0.0)
+	arc.scale = Vector2(facing_dir, 1.0)
+	# Crescent: outer arc forward, inner arc thinner, tapering at both tips.
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var segs := 14
+	var outer := 118.0
+	for i in range(segs + 1):
+		var t := float(i) / float(segs)
+		var a := lerpf(-1.15, 1.05, t)
+		pts.append(Vector2(cos(a), sin(a)) * outer)
+		cols.append(Color(1.0, 0.97, 0.88, 0.95 * sin(t * PI)))
+	for i in range(segs, -1, -1):
+		var t := float(i) / float(segs)
+		var a := lerpf(-1.15, 1.05, t)
+		var inner := outer - 26.0 * sin(t * PI)
+		pts.append(Vector2(cos(a), sin(a)) * inner + Vector2(-10.0, 0.0))
+		cols.append(Color(0.55, 0.75, 1.0, 0.0))
+	arc.polygon = pts
+	arc.vertex_colors = cols
+	parent.add_child(arc)
+
+	arc.rotation = -0.35 * facing_dir
+	var tw := arc.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(arc, "rotation", 0.25 * facing_dir, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(arc, "modulate:a", 0.0, 0.2).set_delay(0.04)
+	tw.chain().tween_callback(arc.queue_free)
+
+
+## Upward burst of glowing motes when an enemy is defeated.
+static func spawn_death_burst(parent: Node, world_pos: Vector2, col: Color) -> void:
+	if parent == null:
+		return
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var p := CPUParticles2D.new()
+	p.z_index = 23
+	p.material = add_mat
+	p.global_position = world_pos
+	p.one_shot = true
+	p.explosiveness = 0.85
+	p.amount = 26
+	p.lifetime = 0.8
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(26.0, 40.0)
+	p.direction = Vector2(0, -1)
+	p.spread = 35.0
+	p.gravity = Vector2(0, -60)
+	p.initial_velocity_min = 40.0
+	p.initial_velocity_max = 140.0
+	p.damping_min = 40.0
+	p.damping_max = 80.0
+	p.scale_amount_min = 3.0
+	p.scale_amount_max = 6.0
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
+	ramp.set_color(1, Color(col.r, col.g, col.b, 0.0))
+	p.color_ramp = ramp
+	p.emitting = true
+	parent.add_child(p)
+	var tw := p.create_tween()
+	tw.tween_interval(1.0)
+	tw.tween_callback(p.queue_free)

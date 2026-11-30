@@ -174,6 +174,24 @@ func jump() -> void:
 		_set_body_only("front", true)
 
 
+## Requests an action from player input. While another action is running the
+## request is buffered and fires as soon as the current move can be cancelled
+## (after its last Hit), so mashing never swallows hits.
+func request_action(anim_name: String) -> void:
+	if not body_player.has_animation(anim_name):
+		return
+	if _is_busy and not _can_cancel_into(anim_name):
+		_buffered_action = anim_name
+		return
+	play_action(anim_name)
+
+
+func _can_cancel_into(anim_name: String) -> bool:
+	if anim_name in CANCEL_ANYTIME and body_player.current_animation != anim_name:
+		return true
+	return body_player.current_time >= _cancel_time
+
+
 func play_action(anim_name: String, force_loop: Variant = null) -> void:
 	if not body_player.has_animation(anim_name):
 		return

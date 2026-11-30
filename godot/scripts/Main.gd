@@ -279,12 +279,27 @@ func _on_hit_triggered(hit_world_pos: Vector2) -> void:
 	if hit_any:
 		_combo_timer = 2.8
 		combo_label.scale = Vector2(1.22, 1.22)
+		for t in COMBO_TIERS:
+			var need := int(t[0])
+			if need >= 12 and _combo >= need and _last_tier_banner < need:
+				_last_tier_banner = need
+				cinematics.banner(str(t[1]), "%d HIT COMBO" % _combo, 0.7, t[2])
+				break
+		if _combo > _best_combo:
+			_best_combo = _combo
+			SimSettings.best_combo = _best_combo
 		_update_stats_ui()
-		if heavy:
+		_punch_combo_counter()
+		if (heavy or crit_any) and _heavy_fx_cooldown <= 0.0:
+			_heavy_fx_cooldown = HEAVY_FX_INTERVAL
 			_shake_strength = maxf(_shake_strength, 9.0)
 			Engine.time_scale = 0.08
-			_hitstop_timer = 0.035
+			_hitstop_timer = 0.045 if crit_any else 0.035
 			_trigger_impact_flash()
+		elif not heavy and Engine.time_scale >= 1.0:
+			# Tiny hit-stop on light hits for weight.
+			Engine.time_scale = 0.2
+			_hitstop_timer = maxf(_hitstop_timer, 0.02)
 
 
 func _update_stats_ui() -> void:

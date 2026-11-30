@@ -25,6 +25,39 @@ var _defeated_count: int = 0
 var _hitstop_timer: float = 0.0
 var _skill_badges: Dictionary = {}
 var _impact_flash: ColorRect = null
+var _best_combo: int = 0
+var _heavy_fx_cooldown: float = 0.0
+var _spawn_generation: int = 0
+
+const CRIT_CHANCE := 0.12
+const CRIT_MULT := 1.6
+## Minimum real-time gap between heavy hit-stops / screen flashes, so multi-hit
+## skills (skill3 lands ~20 hits) do not strobe the screen.
+const HEAVY_FX_INTERVAL := 0.22
+const COMBO_TIERS := [[50, "LEGENDARY!", Color(1.0, 0.45, 0.35)], [25, "SWORD SAINT!", Color(1.0, 0.82, 0.35)],
+		[12, "GREAT!", Color(0.75, 0.9, 1.0)], [5, "NICE!", Color(0.9, 0.92, 1.0)]]
+## Skill bar captions: name + keyboard key.
+const SKILL_CAPTIONS := {
+	"attack1": "SLASH",
+	"skill1": "GALE",
+	"skill2": "REND",
+	"skill3": "HEAVEN",
+	"skill5": "SWORD\nSAINT",
+	"cast": "CAST",
+}
+
+## Multitouch pad: touch index -> Button currently held by that finger.
+var _touch_held: Dictionary = {}
+var _pad_buttons: Array[Button] = []
+var _pad_actions: Dictionary = {}
+var _btn_left: Button = null
+var _btn_right: Button = null
+
+var cinematics: Cinematics = null
+var _last_tier_banner: int = 0
+var _combo_big: Label = null
+var _combo_tier: Label = null
+var _combo_box: VBoxContainer = null
 
 
 func _ready() -> void:

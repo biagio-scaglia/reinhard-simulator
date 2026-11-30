@@ -6,11 +6,14 @@ A non-commercial, fan-made **anti-stress 2D action sandbox for Android** built w
 
 ## Features
 
-- **Pure GDScript Spine 3.6.53 Runtime** (`Spine36Player.gd`): No custom C++ engine build required. Supports bone transforms, attachment swapping, Bézier/stepped curves, `additive` blending, and timeline events.
-- **Responsive Movement & Combat**: Walk (`A`/`D` or Arrows), Jump (`W`/`Up`) with dynamic ground shadow, Backstep (`S`), Attack (`Space`/`J`), Skills (`1`–`4`), and Cast (`C`).
-- **Animated 2× Pixel-Art Enemies**: *Training Dummy*, *Mana Slime*, and *Witch Cultist* with 4×4 spritesheets (`Idle`, `Move`, `Hit`, `Death`), HP trail bars, knockback, squash & stretch, and auto-respawn.
-- **Procedural Audio & Heroic OST**: 17 contextual `.wav` sound effects mapped dynamically to Spine events + seamless 16-second looping `ost_lugunica.wav`.
-- **Royal Lugunica UI**: Start Menu, Options Menu (SFX/Music volume, mute, screen shake, damage numbers, auto-respawn), Pause Overlay (`ESC`), and interactive Skill Bar.
+- **Pure GDScript Spine 3.6.53 Runtime** (`Spine36Player.gd`): No custom C++ engine build required. Supports bone transforms, attachment swapping, Bézier/stepped curves, `additive` blending, timeline events and **root-motion extraction** (skills move Reinhard for real instead of snapping back).
+- **Touch-first controls**: multitouch D-pad (◀ ▶, Jump, Dodge) and round skill orbs (Slash, Gale, Rend, Heaven, Cast, Sword Saint) — hold a direction and attack at the same time. Input buffering and cancel windows after the last hit of each move. Android back button pauses / closes menus; the game auto-pauses when it loses focus.
+- **Intro cutscene**: letterbox, camera push-in, Reinhard's entrance in a pillar of light and the *Reinhard van Astrea — The Sword Saint* title card (tap to skip). Ultimate cut-in banner and combo-tier banners.
+- **Combat juice**: critical hits, per-enemy damage rolls, light/heavy hit-stop (throttled on multi-hit skills, no strobing), big combo counter with tiers, persistent best combo, procedural sword arcs, spawn/death bursts.
+- **Animated pixel-art enemies**: *Training Dummy*, *Mana Slime*, *Witch Cultist* and *Royal Knight*, 4×4 sheets (`Idle`, `Move`, `Hit`, `Death`) with 3-tone shading and coloured outlines; they keep their distance from each other instead of stacking.
+- **Royal courtyard tileset**: brick variants, arched gothic windows, winged-sword banners, fluted marble pillars, gold-inlaid marble floor.
+- **Orchestral procedural OST**: separate seamless loops for the menu (strings, harp, choir) and the battle (string ostinato, brass theme, taiko, choir), crossfaded between scenes.
+- **Royal Lugunica UI**: Cinzel + Alegreya Sans fonts, slanted gold-trimmed buttons with hover/press animations, scene fade transitions, settings saved to `user://settings.cfg`.
 
 ## Project Structure
 

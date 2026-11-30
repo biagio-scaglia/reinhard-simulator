@@ -421,6 +421,6 @@ func _trigger_impact_flash() -> void:
 
 
 func _return_to_menu() -> void:
+	SimSettings.save()
 	Engine.time_scale = 1.0
-	get_tree().paused = false
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	SceneFader.change_scene(get_tree(), MAIN_MENU_SCENE)

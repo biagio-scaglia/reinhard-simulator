@@ -8,11 +8,21 @@ var _lifetime: float = 0.7
 var _elapsed: float = 0.0
 
 
-func setup(amount: int, is_crit: bool = false) -> void:
+func setup(amount: int, is_heavy: bool = false, is_crit: bool = false) -> void:
+	if label == null:
+		label = get_node_or_null("Label") as Label
 	if label == null:
 		return
-	label.text = "%d!" % amount if is_crit else str(amount)
+	label.text = str(amount)
+	LugunicaTheme.use_title_font(label)
 	if is_crit:
+		label.text = "CRIT %d!" % amount
+		label.add_theme_color_override("font_color", Color(1.0, 0.42, 0.3))
+		label.add_theme_font_size_override("font_size", 34)
+		scale = Vector2(1.7, 1.7)
+		_lifetime = 0.95
+	elif is_heavy:
+		label.text = "%d!" % amount
 		label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.32))
 		label.add_theme_font_size_override("font_size", 30)
 		scale = Vector2(1.45, 1.45)

@@ -73,6 +73,12 @@ static func get_theme() -> Theme:
 	btn_normal.content_margin_right = 14
 	btn_normal.content_margin_top = 7
 	btn_normal.content_margin_bottom = 7
+	# Slanted "royal blade" silhouette with an inner gold edge glow.
+	btn_normal.skew = Vector2(0.16, 0.0)
+	btn_normal.border_blend = false
+	btn_normal.anti_aliasing = true
+	btn_normal.expand_margin_left = 2
+	btn_normal.expand_margin_right = 2
 	t.set_stylebox("normal", "Button", btn_normal)
 
 	var btn_hover := btn_normal.duplicate()

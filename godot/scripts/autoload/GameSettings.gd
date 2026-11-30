@@ -12,7 +12,13 @@ static var music_muted: bool = false
 static var screen_shake: bool = true
 static var damage_numbers: bool = true
 static var auto_respawn: bool = true
-static var show_touch_controls: bool = true
+static var show_touch_controls: bool = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+static var best_combo: int = 0
+
+static var _loaded: bool = false
+
+const _KEYS := ["sfx_volume", "sfx_muted", "music_volume", "music_muted", "screen_shake",
+		"damage_numbers", "auto_respawn", "show_touch_controls", "best_combo"]
 
 
 static func get_sfx_db() -> float:

@@ -143,7 +143,7 @@ func _next_showcase_move() -> void:
 
 
 func _on_play_pressed() -> void:
-	get_tree().change_scene_to_file(ARENA_SCENE)
+	SceneFader.change_scene(get_tree(), ARENA_SCENE)
 
 
 func _on_options_pressed() -> void:

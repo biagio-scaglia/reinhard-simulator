@@ -235,24 +235,45 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 
 func _on_hit_triggered(hit_world_pos: Vector2) -> void:
 	var stats := reinhard.get_current_move_stats()
-	var dmg: int = int(stats["damage"]) + randi_range(-5, 12)
+	var base_dmg: int = int(stats["damage"])
 	var radius: float = float(stats["radius"])
 	var heavy: bool = bool(stats["heavy"])
+	var body_x: float = reinhard.get_body_world_position().x
+	var facing: float = reinhard.get_facing_dir()
 	var hit_any := false
+	var crit_any := false
+
+	if not heavy:
+		CombatVFX.spawn_sword_arc(reinhard.get_parent(), Vector2(body_x, reinhard.global_position.y - 70.0), facing)
 
 	for child in enemies_root.get_children():
-		if child is EnemyBase:
-			var enemy := child as EnemyBase
-			var dist := absf(enemy.global_position.x - hit_world_pos.x)
-			var dist_self := absf(enemy.global_position.x - reinhard.global_position.x)
-			if dist <= radius or dist_self <= radius * 0.75:
-				var kb_dir := signf(enemy.global_position.x - reinhard.global_position.x)
-				if kb_dir == 0.0:
-					kb_dir = reinhard.get_facing_dir()
-				enemy.take_hit(dmg, kb_dir, heavy)
-				hit_any = true
-				_combo += 1
-				_total_hits += 1
+		if not (child is EnemyBase):
+			continue
+		var enemy := child as EnemyBase
+		if enemy.is_dead():
+			continue
+		var rel_x := enemy.global_position.x - body_x
+		var in_range := absf(enemy.global_position.x - hit_world_pos.x) <= radius
+		if heavy:
+			# Heavy skills are area attacks around Reinhard too.
+			in_range = in_range or absf(rel_x) <= radius * 0.75
+		elif signf(rel_x) == -facing and absf(rel_x) > 60.0:
+			# Light slashes only connect in front of him.
+			in_range = false
+		if not in_range:
+			continue
+		var kb_dir := signf(rel_x)
+		if kb_dir == 0.0:
+			kb_dir = facing
+		var crit := randf() < CRIT_CHANCE
+		var dmg: int = base_dmg + randi_range(-5, 12)
+		if crit:
+			dmg = int(dmg * CRIT_MULT)
+			crit_any = true
+		enemy.take_hit(dmg, kb_dir, heavy, crit)
+		hit_any = true
+		_combo += 1
+		_total_hits += 1
 
 	if hit_any:
 		_combo_timer = 2.8

@@ -94,6 +94,9 @@ static func get_theme() -> Theme:
 	btn_pressed.bg_color = Color(0.42, 0.14, 0.24, 1.0)
 	btn_pressed.border_color = Color(1.0, 0.88, 0.52, 1.0)
 	btn_pressed.border_width_bottom = 2
+	btn_pressed.shadow_color = Color(0.9, 0.25, 0.3, 0.45)
+	btn_pressed.shadow_size = 10
+	btn_pressed.shadow_offset = Vector2.ZERO
 	t.set_stylebox("pressed", "Button", btn_pressed)
 
 	# HSeparator: subtle gold filigree rule

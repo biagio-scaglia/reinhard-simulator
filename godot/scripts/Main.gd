@@ -189,7 +189,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("jump"):
 		reinhard.jump()
 	elif event.is_action_pressed("backstep"):
-		reinhard.play_action("back")
+		reinhard.request_action("back")
 
 
 func _apply_touch_visibility() -> void:

@@ -362,6 +362,8 @@ func _apply_touch_visibility() -> void:
 
 
 func _on_action_changed(anim_name: String) -> void:
+	if anim_name == "skill5" and cinematics:
+		cinematics.ult_cutin()
 	for k in _skill_badges.keys():
 		var btn: Button = _skill_badges[k]
 		btn.modulate = Color(1.25, 1.15, 0.75) if k == anim_name else Color.WHITE

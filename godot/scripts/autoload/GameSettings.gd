@@ -1,6 +1,9 @@
 class_name SimSettings
 extends RefCounted
-## Global static settings store for Reinhard Simulator (works without autoload reload).
+## Global static settings store for Reinhard Simulator (works without autoload),
+## persisted to user://settings.cfg.
+
+const SAVE_PATH := "user://settings.cfg"
 
 static var sfx_volume: float = 0.85
 static var sfx_muted: bool = false

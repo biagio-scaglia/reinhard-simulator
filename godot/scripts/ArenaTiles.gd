@@ -177,6 +177,8 @@ func _build_arena() -> void:
 	clear()
 	# Position so row 8 starts at y = 490 (Reinhard's ground plane)
 	position = Vector2(0, 490 - 8 * TILE_SIZE)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1857  # fixed layout: same courtyard every run
 
 	var cols := 22
 	for x in range(-1, cols):

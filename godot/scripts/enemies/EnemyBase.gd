@@ -213,8 +213,8 @@ func take_hit(damage: int, knockback_dir: float, heavy: bool = false, crit: bool
 	if SimSettings.damage_numbers:
 		var popup := DAMAGE_NUMBER_SCENE.instantiate()
 		get_parent().add_child(popup)
-		popup.global_position = global_position + Vector2(randf_range(-18.0, 18.0), float(ENEMY_CONFIG[enemy_type]["hp_y"]) + 10.0)
-		popup.setup(damage, heavy)
+		popup.global_position = global_position + Vector2(randf_range(-22.0, 22.0), float(ENEMY_CONFIG[enemy_type]["hp_y"]) - 22.0)
+		popup.setup(damage, heavy, crit)
 
 	if hp <= 0:
 		_die()

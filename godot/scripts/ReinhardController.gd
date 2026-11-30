@@ -105,6 +105,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _buffered_action != "" and _is_busy and _can_cancel_into(_buffered_action):
+		play_action(_buffered_action)
+
 	var dir: float = clampf(Input.get_axis("move_left", "move_right") + touch_move_dir, -1.0, 1.0)
 
 	if dir != 0.0 and not _is_busy:

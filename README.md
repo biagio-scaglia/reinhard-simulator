@@ -17,5 +17,10 @@ A non-commercial, fan-made **anti-stress 2D action sandbox for Android** built w
 
 ## Project Structure
 
-- `godot/` — Godot 4.3+ project (`res://scenes/ui/MainMenu.tscn` as main scene)
+- `godot/` — Godot 4 project (`res://scenes/ui/MainMenu.tscn` as main scene)
+- `tools/` — Python generators for the OST (`gen_ost.py`, needs numpy + scipy), enemy sheets (`gen_enemies.py`) and tileset (`gen_tiles.py`, Pillow)
 - `vault/` — Obsidian Vault with architecture, art direction, and GameDev notes
+
+## Credits
+
+- Fonts: [Cinzel](https://github.com/google/fonts/tree/main/ofl/cinzel) and [Alegreya Sans](https://github.com/google/fonts/tree/main/ofl/alegreyasans), SIL Open Font License 1.1 (licence files in `godot/assets/fonts/`).

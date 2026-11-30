@@ -62,7 +62,7 @@ func _spawn_torch_glows() -> void:
 	grad_tex.width = 192
 	grad_tex.height = 192
 
-	for tx in [9, 14, 19]:
+	for tx in [4, 9, 14, 19]:
 		var holder := Node2D.new()
 		holder.position = Vector2(tx * TILE_SIZE + 32, 4 * TILE_SIZE + 24)
 		add_child(holder)

@@ -84,6 +84,43 @@ func get_bone_global_position(bone_name: String) -> Vector2:
 	return global_position
 
 
+## Displacement of a bone from its setup pose, in this node's parent space
+## (accounts for the player's flip/scale). Used to extract root motion.
+func get_bone_offset_from_setup(bone_name: String) -> Vector2:
+	if not _bone_nodes.has(bone_name) or not _bones_setup.has(bone_name):
+		return Vector2.ZERO
+	var node := _bone_nodes[bone_name] as Node2D
+	var bone_parent := node.get_parent() as Node2D
+	var setup: Dictionary = _bones_setup[bone_name]
+	var setup_local := Vector2(float(setup["x"]), -float(setup["y"]))
+	var to_parent_space := get_transform() * _relative_transform(bone_parent)
+	return to_parent_space * node.position - to_parent_space * setup_local
+
+
+func _relative_transform(node: Node2D) -> Transform2D:
+	var xf := Transform2D.IDENTITY
+	var n: Node = node
+	while n != null and n != self:
+		xf = (n as Node2D).transform * xf
+		n = n.get_parent()
+	return xf
+
+
+func get_animation_duration(anim_name: String) -> float:
+	return float(_anim_durations.get(anim_name, 0.0))
+
+
+## Sorted times of all events with the given name in an animation.
+func get_event_times(anim_name: String, event_name: String) -> PackedFloat32Array:
+	var times := PackedFloat32Array()
+	var anim: Dictionary = _animations.get(anim_name, {})
+	for ev in anim.get("events", []):
+		if str(ev.get("name", "")) == event_name:
+			times.append(float(ev.get("time", 0.0)))
+	times.sort()
+	return times
+
+
 func play(anim_name: String, loop: bool = false, restart: bool = true) -> void:
 	if not _loaded or not _animations.has(anim_name):
 		return

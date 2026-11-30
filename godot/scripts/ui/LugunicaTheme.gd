@@ -123,6 +123,9 @@ static func get_theme() -> Theme:
 
 	# Typography colors
 	t.set_color("font_color", "Button", Color(0.93, 0.94, 0.98))
+	t.set_color("font_outline_color", "Button", Color(0.03, 0.03, 0.07))
+	t.set_constant("outline_size", "Button", 3)
+	t.set_color("font_focus_color", "Button", Color(1.0, 0.93, 0.68))
 	t.set_color("font_hover_color", "Button", Color(1.0, 0.93, 0.68))
 	t.set_color("font_pressed_color", "Button", Color(1.0, 1.0, 1.0))
 	t.set_color("font_color", "Label", Color(0.90, 0.92, 0.97))

@@ -206,6 +206,7 @@ func play_action(anim_name: String, force_loop: Variant = null) -> void:
 
 	var vfx_name: String = VFX_MAP.get(anim_name, "empty")
 	if vfx_player.has_animation(vfx_name):
+		vfx_player.position.x = 0.0
 		vfx_player.play(vfx_name, should_loop and vfx_name != "empty", true)
 	if anim_name == "back":
 		CombatVFX.spawn_ring(get_parent(), global_position + Vector2(0, -64), 16.0, 68.0, Color(0.65, 0.88, 1.0, 0.75), 0.22)

@@ -26,16 +26,7 @@ config/quit_on_go_back=false
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
-window/handheld/orientation=0
-
-[input_devices]
-
-pointing/emulate_touch_from_mouse=true
-
-[rendering]
-
-textures/vram_compression/import_etc2_astc=true
+window/handheld/orientation=4
 
 [input]
 

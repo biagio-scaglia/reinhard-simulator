@@ -208,12 +208,19 @@ func _build_arena() -> void:
 			set_cell(Vector2i(px, py), 0, T_PILLAR_MID)
 		set_cell(Vector2i(px, 7), 0, T_PILLAR_BASE)
 
-	for wx in [7, 12, 17]:
-		set_cell(Vector2i(wx, 3), 0, T_WINDOW)
-		set_cell(Vector2i(wx + 1, 3), 0, T_WINDOW)
+	# Arched windows (2x2), royal banners (1x2), torches
+	for wx in [2, 7, 12, 17]:
+		set_cell(Vector2i(wx, 3), 0, T_WIN_TL)
+		set_cell(Vector2i(wx + 1, 3), 0, T_WIN_TR)
+		set_cell(Vector2i(wx, 4), 0, T_WIN_BL)
+		set_cell(Vector2i(wx + 1, 4), 0, T_WIN_BR)
 
 	for bx in [6, 11, 16]:
-		set_cell(Vector2i(bx, 4), 0, T_BANNER)
+		set_cell(Vector2i(bx, 3), 0, T_BANNER_TOP)
+		set_cell(Vector2i(bx, 4), 0, T_BANNER_BOT)
 
-	for tx in [9, 14, 19]:
+	for tx in [4, 9, 14, 19]:
 		set_cell(Vector2i(tx, 4), 0, T_TORCH)
+
+	for qx in [1, 21]:
+		set_cell(Vector2i(qx, 5), 0, T_PLAQUE)

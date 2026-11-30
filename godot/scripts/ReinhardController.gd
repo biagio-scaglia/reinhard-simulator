@@ -195,8 +195,11 @@ func _can_cancel_into(anim_name: String) -> bool:
 func play_action(anim_name: String, force_loop: Variant = null) -> void:
 	if not body_player.has_animation(anim_name):
 		return
+	_buffered_action = ""
+	_commit_root_motion()
 	var should_loop: bool = (anim_name == "idle" or anim_name == "front") if force_loop == null else bool(force_loop)
 	_is_busy = anim_name in ACTION_ANIMS
+	_cancel_time = float(_last_hit_times.get(anim_name, body_player.get_animation_duration(anim_name))) + 0.05
 	body_player.position.y = 0.0
 	body_player.play(anim_name, should_loop, true)
 	action_changed.emit(anim_name)

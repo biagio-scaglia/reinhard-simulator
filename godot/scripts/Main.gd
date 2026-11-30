@@ -224,8 +224,10 @@ func _on_enemy_defeated(enemy: EnemyBase) -> void:
 	if not SimSettings.auto_respawn:
 		return
 	var e_type := enemy.enemy_type
-	get_tree().create_timer(1.2).timeout.connect(func():
-		if is_inside_tree() and SimSettings.auto_respawn:
+	var gen := _spawn_generation
+	# process_always = false: the respawn countdown freezes while paused.
+	get_tree().create_timer(1.2, false).timeout.connect(func():
+		if is_inside_tree() and SimSettings.auto_respawn and gen == _spawn_generation:
 			var side_x := randf_range(140.0, 420.0) if randf() < 0.5 else randf_range(860.0, 1140.0)
 			_spawn_enemy(e_type, side_x)
 	)

@@ -247,7 +247,84 @@ func _process(delta: float) -> void:
 		camera.position = _camera_base_pos
 
 
+func _input(event: InputEvent) -> void:
+	if get_tree().paused or (cinematics and cinematics.is_playing_intro()):
+		return
+	if event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if st.pressed:
+			var btn := _pad_button_at(st.position)
+			if btn:
+				_touch_held[st.index] = btn
+				_press_pad(btn)
+				get_viewport().set_input_as_handled()
+		elif _touch_held.has(st.index):
+			_release_pad(_touch_held[st.index])
+			_touch_held.erase(st.index)
+			get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag:
+		# Sliding a finger between ◀ and ▶ switches direction without lifting.
+		var sd := event as InputEventScreenDrag
+		if _touch_held.has(sd.index):
+			var now := _pad_button_at(sd.position)
+			var was: Button = _touch_held[sd.index]
+			if now != was and (now == _btn_left or now == _btn_right):
+				_release_pad(was)
+				_touch_held[sd.index] = now
+				_press_pad(now)
+
+
+func _pad_button_at(screen_pos: Vector2) -> Button:
+	var hud_pos: Vector2 = hud.get_global_transform_with_canvas().affine_inverse() * screen_pos
+	for b in _pad_buttons:
+		if b.is_visible_in_tree() and b.get_global_rect().grow(6.0).has_point(hud_pos):
+			return b
+	return null
+
+
+func _press_pad(btn: Button) -> void:
+	ButtonFX._pop(btn, 0.9, 0.05)
+	btn.modulate = Color(1.3, 1.25, 1.1)
+	if btn == _btn_left:
+		reinhard.touch_move_dir = -1.0
+	elif btn == _btn_right:
+		reinhard.touch_move_dir = 1.0
+	elif _pad_actions.has(btn):
+		(_pad_actions[btn] as Callable).call()
+
+
+func _release_pad(btn: Button) -> void:
+	ButtonFX._pop(btn, 1.0, 0.12, Tween.TRANS_BACK)
+	btn.modulate = Color.WHITE
+	if (btn == _btn_left and reinhard.touch_move_dir < 0.0) or (btn == _btn_right and reinhard.touch_move_dir > 0.0):
+		reinhard.touch_move_dir = 0.0
+
+
+func _notification(what: int) -> void:
+	# Android back button: close options -> toggle pause.
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if options_menu.visible:
+			options_menu.visible = false
+			pause_overlay.visible = true
+		elif cinematics and cinematics.is_playing_intro():
+			cinematics.skip_intro()
+		else:
+			_toggle_pause()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and not get_tree().paused and is_node_ready():
+		# Phone call / app switch: pause automatically.
+		if not (cinematics and cinematics.is_playing_intro()):
+			_toggle_pause()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if cinematics and cinematics.is_playing_intro():
+		var is_press: bool = (event is InputEventKey and event.pressed and not event.echo) \
+				or (event is InputEventScreenTouch and event.pressed) \
+				or (event is InputEventMouseButton and event.pressed)
+		if is_press:
+			cinematics.skip_intro()
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		if options_menu.visible:
 			options_menu.visible = false

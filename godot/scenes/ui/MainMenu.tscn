@@ -113,7 +113,7 @@ text = "QUIT"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.82, 0.72)
 theme_override_font_sizes/font_size = 12
-text = "Non-commercial fan project • Touch & Keyboard supported"
+text = "Non-commercial fan project • Made for Android"
 horizontal_alignment = 1
 
 [node name="OptionsMenu" parent="." instance=ExtResource("3_opt")]

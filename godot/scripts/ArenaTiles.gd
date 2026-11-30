@@ -165,8 +165,8 @@ func _setup_tileset() -> void:
 	source.texture = tex
 	source.texture_region_size = Vector2i(TILE_SIZE, TILE_SIZE)
 
-	for gy in range(2):
-		for gx in range(6):
+	for gy in range(ATLAS_ROWS):
+		for gx in range(ATLAS_COLS):
 			source.create_tile(Vector2i(gx, gy))
 
 	ts.add_source(source, 0)

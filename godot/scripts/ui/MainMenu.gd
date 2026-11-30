@@ -1,7 +1,9 @@
 extends Control
-## Start Menu for Reinhard Simulator with live animated Reinhard preview.
+## Start Menu for Reinhard Simulator with live animated Reinhard preview:
+## god-ray backdrop, entrance animation and a rotating showcase of his skills.
 
 const ARENA_SCENE := "res://scenes/Main.tscn"
+const SHOWCASE_SKILLS := ["attack1", "skill1", "skill2", "skill5", "cast"]
 
 @onready var play_btn: Button = $LeftPanel/Margin/VBox/PlayButton
 @onready var options_btn: Button = $LeftPanel/Margin/VBox/OptionsButton

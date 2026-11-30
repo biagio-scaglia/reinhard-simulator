@@ -146,6 +146,7 @@ func _process(delta: float) -> void:
 		_combo_timer -= delta
 		if _combo_timer <= 0.0:
 			_combo = 0
+			_last_tier_banner = 0
 			_update_stats_ui()
 
 	combo_label.scale = combo_label.scale.lerp(Vector2.ONE, clampf(delta * 12.0, 0.0, 1.0))

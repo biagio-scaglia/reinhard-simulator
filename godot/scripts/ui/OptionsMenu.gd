@@ -18,7 +18,16 @@ signal closed
 
 func _ready() -> void:
 	theme = LugunicaTheme.get_theme()
+	SimSettings.load_once()
 	_sync_from_settings()
+	# Persist whenever the panel is closed (Back button or ESC from the pause menu).
+	visibility_changed.connect(func():
+		if visible:
+			_sync_from_settings()
+			back_btn.grab_focus()
+		else:
+			SimSettings.save()
+	)
 	volume_slider.value_changed.connect(_on_volume_changed)
 	mute_check.toggled.connect(_on_mute_toggled)
 	music_slider.value_changed.connect(_on_music_volume_changed)

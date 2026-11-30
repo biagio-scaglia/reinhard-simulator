@@ -150,6 +150,10 @@ func _process(delta: float) -> void:
 			_update_stats_ui()
 
 	combo_label.scale = combo_label.scale.lerp(Vector2.ONE, clampf(delta * 12.0, 0.0, 1.0))
+	if _combo_box:
+		_combo_box.scale = _combo_box.scale.lerp(Vector2.ONE, clampf(delta * 14.0, 0.0, 1.0))
+		var target_a := 1.0 if _combo >= 2 else 0.0
+		_combo_box.modulate.a = move_toward(_combo_box.modulate.a, target_a, delta * (8.0 if target_a > 0.0 else 2.5))
 
 	if _shake_strength > 0.01 and SimSettings.screen_shake:
 		_shake_strength = lerpf(_shake_strength, 0.0, clampf(delta * 10.0, 0.0, 1.0))

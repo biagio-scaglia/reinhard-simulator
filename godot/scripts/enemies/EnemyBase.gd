@@ -75,6 +75,9 @@ var _flash_timer: float = 0.0
 var _flash_mat: ShaderMaterial = null
 var _is_dead: bool = false
 
+## Minimum horizontal spacing kept between living enemies so they do not stack.
+const SEPARATION_DIST := 64.0
+
 
 func _ready() -> void:
 	_ground_y = position.y

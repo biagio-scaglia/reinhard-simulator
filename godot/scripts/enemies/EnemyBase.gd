@@ -130,6 +130,8 @@ func _process(delta: float) -> void:
 	if _anim_state != AnimState.HIT:
 		_set_anim_state(AnimState.MOVE if is_moving else AnimState.IDLE)
 
+	_apply_separation(delta)
+
 	# Knockback & gravity
 	if absf(_vel_x) > 1.0:
 		position.x = clampf(position.x + _vel_x * delta, 70.0, 1210.0)

@@ -84,6 +84,9 @@ static func get_theme() -> Theme:
 	var btn_hover := btn_normal.duplicate()
 	btn_hover.bg_color = Color(0.19, 0.23, 0.40, 1.0)
 	btn_hover.border_color = Color(0.96, 0.82, 0.44, 1.0)
+	btn_hover.shadow_color = Color(0.95, 0.72, 0.3, 0.35)
+	btn_hover.shadow_size = 8
+	btn_hover.shadow_offset = Vector2.ZERO
 	t.set_stylebox("hover", "Button", btn_hover)
 	t.set_stylebox("focus", "Button", btn_hover)
 

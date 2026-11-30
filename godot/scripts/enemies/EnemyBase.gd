@@ -263,8 +263,15 @@ func _die() -> void:
 	var base_spark: Color = ENEMY_CONFIG[enemy_type]["spark"]
 	var death_pos := global_position + Vector2(0.0, float(ENEMY_CONFIG[enemy_type]["offset_y"]))
 	CombatVFX.spawn_ring(get_parent(), death_pos, 14.0, 74.0, Color(base_spark.r, base_spark.g, base_spark.b, 0.85), 0.28)
+	CombatVFX.spawn_death_burst(get_parent(), death_pos, base_spark)
 	defeated.emit(self)
+	# Flash white, then dissolve upward into motes.
+	if _flash_mat:
+		_flash_mat.set_shader_parameter("flash_color", Color(1.0, 1.0, 1.0, 1.0))
 	var tween := create_tween()
 	tween.tween_interval(0.32)
-	tween.tween_property(self, "modulate:a", 0.0, 0.18)
-	tween.tween_callback(queue_free)
+	tween.set_parallel(true)
+	tween.tween_method(func(v: float): if _flash_mat: _flash_mat.set_shader_parameter("flash_amount", v), 0.0, 1.0, 0.18)
+	tween.tween_property(sprite, "scale", Vector2(0.7, 1.25), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(self, "modulate:a", 0.0, 0.22)
+	tween.chain().tween_callback(queue_free)

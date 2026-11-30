@@ -101,6 +101,7 @@ func _ready() -> void:
 	body_player.animation_finished.connect(_on_body_animation_finished)
 	body_player.spine_event.connect(_on_body_spine_event)
 	vfx_player.spine_event.connect(_on_vfx_spine_event)
+	_last_hit_times = _collect_last_hit_times()
 
 
 func _physics_process(delta: float) -> void:

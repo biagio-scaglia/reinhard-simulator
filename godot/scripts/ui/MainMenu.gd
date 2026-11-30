@@ -9,6 +9,12 @@ const SHOWCASE_SKILLS := ["attack1", "skill1", "skill2", "skill5", "cast"]
 @onready var options_btn: Button = $LeftPanel/Margin/VBox/OptionsButton
 @onready var quit_btn: Button = $LeftPanel/Margin/VBox/QuitButton
 @onready var options_menu: Control = $OptionsMenu
+@onready var title_lbl: Label = $LeftPanel/Margin/VBox/Title
+@onready var showcase: ReinhardController = $ShowcaseReinhard
+
+var _rays: Node2D = null
+var _showcase_index := 0
+var _showcase_home_x := 0.0
 
 
 func _ready() -> void:

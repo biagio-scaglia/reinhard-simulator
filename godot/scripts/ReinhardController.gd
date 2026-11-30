@@ -283,6 +283,9 @@ func get_vfx_animations() -> PackedStringArray:
 func _on_body_animation_finished(anim_name: String) -> void:
 	if not loop_actions and anim_name != "idle":
 		_is_busy = false
+		if _buffered_action != "":
+			play_action(_buffered_action)
+			return
 		if _is_grounded:
 			play_action("idle", true)
 		else:

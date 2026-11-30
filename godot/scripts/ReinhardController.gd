@@ -20,6 +20,11 @@ const VFX_MAP := {
 
 const ACTION_ANIMS := ["attack1", "skill1", "skill2", "skill3", "skill5", "cast", "back", "in", "in2", "damage"]
 
+## Spine bone that carries the root motion (body displacement) of each action.
+const ROOT_MOTION_BONE := "MAIN"
+## Actions that can always interrupt the current one (dodge cancel).
+const CANCEL_ANYTIME := ["back"]
+
 const MOVE_STATS := {
 	"attack1": {"damage": 45, "radius": 200.0, "heavy": false},
 	"skill1": {"damage": 65, "radius": 280.0, "heavy": false},

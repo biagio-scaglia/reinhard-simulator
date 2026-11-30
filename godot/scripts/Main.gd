@@ -490,6 +490,9 @@ func _toggle_pause() -> void:
 	Engine.time_scale = 1.0
 	_hitstop_timer = 0.0
 	reinhard.touch_move_dir = 0.0
+	for b in _touch_held.values():
+		_release_pad(b)
+	_touch_held.clear()
 	var next_paused := not get_tree().paused
 	get_tree().paused = next_paused
 	pause_overlay.visible = next_paused

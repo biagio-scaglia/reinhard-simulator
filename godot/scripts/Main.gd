@@ -113,7 +113,7 @@ func _ready() -> void:
 			reinhard.touch_move_dir = 0.0
 	)
 	btn_jump.pressed.connect(func(): reinhard.jump())
-	btn_dodge.pressed.connect(func(): reinhard.play_action("back"))
+	btn_dodge.pressed.connect(func(): reinhard.request_action("back"))
 
 	# Virtual Action Pad (also works as clickable skill bar)
 	_skill_badges = {

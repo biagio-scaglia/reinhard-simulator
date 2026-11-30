@@ -85,6 +85,20 @@ func _ready() -> void:
 	_flash_mat.shader = HIT_FLASH_SHADER
 	sprite.material = _flash_mat
 	configure(enemy_type)
+	_play_spawn_in()
+
+
+func _play_spawn_in() -> void:
+	var base_spark: Color = ENEMY_CONFIG[enemy_type]["spark"]
+	CombatVFX.spawn_ring(get_parent(), global_position + Vector2(0, -6), 10.0, 70.0, Color(base_spark, 0.8), 0.35)
+	CombatVFX.spawn_dust_puff(get_parent(), global_position, 8, 50.0)
+	modulate.a = 0.0
+	sprite.scale = Vector2(0.6, 1.5)
+	if _flash_mat:
+		_flash_mat.set_shader_parameter("flash_amount", 1.0)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(self, "modulate:a", 1.0, 0.2)
+	tw.tween_method(func(v: float): if _flash_mat: _flash_mat.set_shader_parameter("flash_amount", v), 1.0, 0.0, 0.35)
 
 
 func configure(p_type: EnemyType) -> void:

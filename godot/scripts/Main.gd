@@ -175,17 +175,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed("attack"):
-		reinhard.play_action("attack1")
+		reinhard.request_action("attack1")
 	elif event.is_action_pressed("skill_1"):
-		reinhard.play_action("skill1")
+		reinhard.request_action("skill1")
 	elif event.is_action_pressed("skill_2"):
-		reinhard.play_action("skill2")
+		reinhard.request_action("skill2")
 	elif event.is_action_pressed("skill_3"):
-		reinhard.play_action("skill3")
+		reinhard.request_action("skill3")
 	elif event.is_action_pressed("skill_5"):
-		reinhard.play_action("skill5")
+		reinhard.request_action("skill5")
 	elif event.is_action_pressed("cast_action"):
-		reinhard.play_action("cast")
+		reinhard.request_action("cast")
 	elif event.is_action_pressed("jump"):
 		reinhard.jump()
 	elif event.is_action_pressed("backstep"):

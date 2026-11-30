@@ -182,26 +182,27 @@ func _build_arena() -> void:
 
 	var cols := 22
 	for x in range(-1, cols):
-		# Top cornice
-		set_cell(Vector2i(x, 0), 0, T_FOUNDATION)
+		set_cell(Vector2i(x, 0), 0, T_VAULT)
 		set_cell(Vector2i(x, 1), 0, T_CORNICE)
-
-		# Background stone wall rows 2..7
-		for y in range(2, 8):
-			set_cell(Vector2i(x, y), 0, T_WALL)
-
-		# Balustrade along the back of the arena floor
+		for y in range(2, 7):
+			var roll := rng.randf()
+			var wall := T_WALL_A if roll < 0.5 else T_WALL_B
+			if roll > 0.93:
+				wall = T_WALL_CRACK
+			if y == 6 and rng.randf() < 0.22:
+				wall = T_WALL_MOSS
+			set_cell(Vector2i(x, y), 0, wall)
 		set_cell(Vector2i(x, 7), 0, T_BALUSTRADE)
-
-		# Arena floor & deep stone foundation
-		var floor_tile := T_FLOOR_A if (x % 3 != 0) else T_FLOOR_B
+		var floor_tile := T_FLOOR_A if x % 2 == 0 else T_FLOOR_B
+		if x % 5 == 2:
+			floor_tile = T_FLOOR_GOLD
 		set_cell(Vector2i(x, 8), 0, floor_tile)
-		for y in range(9, 13):
-			set_cell(Vector2i(x, y), 0, T_FOUNDATION)
+		set_cell(Vector2i(x, 9), 0, T_FOUND_TOP)
+		for y in range(10, 13):
+			set_cell(Vector2i(x, y), 0, T_FOUND_A if (x + y) % 3 else T_FOUND_B)
 
-	# Gothic windows, banners, torches, and pillars
-	var pillar_cols := [5, 10, 15, 20]
-	for px in pillar_cols:
+	# Pillars frame each bay
+	for px in [0, 5, 10, 15, 20]:
 		set_cell(Vector2i(px, 2), 0, T_PILLAR_TOP)
 		for py in range(3, 7):
 			set_cell(Vector2i(px, py), 0, T_PILLAR_MID)

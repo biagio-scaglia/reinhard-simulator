@@ -304,7 +304,15 @@ func _on_hit_triggered(hit_world_pos: Vector2) -> void:
 
 func _update_stats_ui() -> void:
 	combo_label.text = "Combo: %d" % _combo
-	total_hits_label.text = "Total Hits: %d" % _total_hits
+	total_hits_label.text = "Total Hits: %d   Best: %d" % [_total_hits, _best_combo]
+	if _combo_big and _combo > 0:
+		_combo_big.text = str(_combo)
+		_combo_tier.text = ""
+		for t in COMBO_TIERS:
+			if _combo >= int(t[0]):
+				_combo_tier.text = str(t[1])
+				_combo_tier.add_theme_color_override("font_color", t[2])
+				break
 	defeated_label.text = "Defeated: %d" % _defeated_count
 
 

@@ -5,20 +5,33 @@ extends TileMapLayer
 const TILESET_TEX_PATH := "res://assets/tiles/arena_tileset.png"
 const TILE_SIZE := 64
 
-# Tile atlas coordinates (x, y) in the 6x2 grid
+# Tile atlas coordinates (x, y) in the 8x4 grid (see tools/gen_tiles.py)
+const ATLAS_COLS := 8
+const ATLAS_ROWS := 4
 const T_FLOOR_A := Vector2i(0, 0)
 const T_FLOOR_B := Vector2i(1, 0)
-const T_FOUNDATION := Vector2i(2, 0)
-const T_WALL := Vector2i(3, 0)
-const T_PILLAR_MID := Vector2i(4, 0)
-const T_PILLAR_TOP := Vector2i(5, 0)
-const T_PILLAR_BASE := Vector2i(0, 1)
-const T_BANNER := Vector2i(1, 1)
-const T_BALUSTRADE := Vector2i(2, 1)
-const T_WINDOW := Vector2i(3, 1)
-const T_TORCH := Vector2i(4, 1)
-const T_CORNICE := Vector2i(5, 1)
-
+const T_FLOOR_GOLD := Vector2i(2, 0)
+const T_FOUND_A := Vector2i(3, 0)
+const T_FOUND_B := Vector2i(4, 0)
+const T_WALL_A := Vector2i(5, 0)
+const T_WALL_B := Vector2i(6, 0)
+const T_WALL_CRACK := Vector2i(7, 0)
+const T_PILLAR_TOP := Vector2i(0, 1)
+const T_PILLAR_MID := Vector2i(1, 1)
+const T_PILLAR_BASE := Vector2i(2, 1)
+const T_BALUSTRADE := Vector2i(3, 1)
+const T_CORNICE := Vector2i(4, 1)
+const T_TORCH := Vector2i(5, 1)
+const T_WALL_MOSS := Vector2i(6, 1)
+const T_VAULT := Vector2i(7, 1)
+const T_WIN_TL := Vector2i(0, 2)
+const T_WIN_TR := Vector2i(1, 2)
+const T_BANNER_TOP := Vector2i(2, 2)
+const T_FOUND_TOP := Vector2i(4, 2)
+const T_PLAQUE := Vector2i(5, 2)
+const T_WIN_BL := Vector2i(0, 3)
+const T_WIN_BR := Vector2i(1, 3)
+const T_BANNER_BOT := Vector2i(2, 3)
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

@@ -36,6 +36,7 @@ func _ready() -> void:
 	dmg_check.toggled.connect(_on_dmg_toggled)
 	respawn_check.toggled.connect(_on_respawn_toggled)
 	touch_check.toggled.connect(_on_touch_toggled)
+	touch_check.visible = false  # mobile-only build: touch controls are always on
 	back_btn.pressed.connect(_on_back_pressed)
 
 
